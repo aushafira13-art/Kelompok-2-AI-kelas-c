@@ -4,6 +4,12 @@ env/
 dist/
 
 .next
-
 .env
+.env.local
 *.db
+*.db-journal
+
+.agents/
+.claude/
+.cursor/
+.devin/
