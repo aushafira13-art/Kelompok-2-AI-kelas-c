@@ -1,0 +1,157 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Profile {
+  id        Int      @id @default(autoincrement())
+  userId    String   @unique
+  name      String
+  email     String   @unique
+  targetScore Int
+  testDate  DateTime?
+  studyHoursPerDay Float
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  attempts        Attempt[]
+  topicStats      TopicStat[]
+  reviewSchedules ReviewSchedule[]
+  testSessions    TestSession[]
+  scoreHistory    ScoreHistory[]
+  studyPlans      StudyPlan[]
+  questionReports QuestionReport[]
+}
+
+model Attempt {
+  id           Int      @id @default(autoincrement())
+  userId       String
+  questionId   String
+  questionType String   // "structure" | "reading"
+  correct      Boolean
+  createdAt    DateTime @default(now())
+  user         User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model TopicStat {
+  id          Int      @id @default(autoincrement())
+  profileId   String
+  topik       String   // "Structure" | "Reading"
+  topikDetail String   // "subject-verb agreement" | "main idea"
+  theta       Float
+  correct     Int
+  incorrect   Int
+  createdAt   DateTime @default(now())
+
+  profile Profile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+}
+
+model ReviewSchedule {
+  id          Int      @id @default(autoincrement())
+  questionId  String
+  interval    Int      // days
+  nextReview  DateTime
+  isReviewed  Boolean  @default(false)
+
+  question Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+}
+
+model Question {
+  id           Int      @id @default(autoincrement())
+  section      String   // "Structure" | "Reading"
+  topic        String
+  difficulty   Int      // 1-5
+  questionText String
+  options      Json
+  correctAnswer String
+  explanation String
+  createdAt    DateTime @default(now())
+  user         User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  attempts     Attempt[]
+  topicStats   TopicStat[]
+}
+
+model User {
+  id           String   @id @default(uuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  profiles     Profile[]
+  attempts     Attempt[]
+  topicStats   TopicStat[]
+  reviewSchedules ReviewSchedule[]
+  testSessions TestSession[]
+  scoreHistory ScoreHistory[]
+  studyPlans   StudyPlan[]
+  questionReports QuestionReport[]
+  subscriptions Subscription[]
+}
+
+model Subscription {
+  id          Int      @id @default(autoincrement())
+  userId      String
+  plan        String   // "free" | "pro" | "sprint" | "institusi"
+  status      String   // "active" | "canceled"
+  createdAt   DateTime @default(now())
+  expiresAt   DateTime?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model TestSession {
+  id           Int      @id @default(autoincrement())
+  userId       String
+  type         String   // "placement" | "practice" | "simulation"
+  startedAt    DateTime
+  endedAt      DateTime?
+  totalScore   Float
+  createdAt    DateTime @default(now())
+  user         User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model ScoreHistory {
+  id           Int      @id @default(autoincrement())
+  userId       String
+  profileId    String
+  estimatedScore Float
+  targetScore  Float
+  date         DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  profile Profile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+}
+
+model StudyPlan {
+  id           Int      @id @default(autoincrement())
+  userId       String
+  targetDate   DateTime
+  weeklyPlan   Json
+  createdAt    DateTime @default(now())
+  user         User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model QuestionReport {
+  id           Int      @id @default(autoincrement())
+  userId       String
+  questionId   String
+  reportedAt   DateTime @default(now())
+  reason       String
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  question Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+}
+
+model Subscription {
+  id          Int      @id @default(autoincrement())
+  userId      String
+  plan        String   // "free" | "pro" | "sprint" | "institusi"
+  status      String   // "active" | "canceled"
+  createdAt   DateTime @default(now())
+  expiresAt   DateTime?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
