@@ -9,6 +9,8 @@ SUPABASE_SERVICE_ROLE_KEY=
 AI_PROVIDER=openai
 AI_API_KEY=
 AI_MODEL=
+# Optional: override the provider base URL (any OpenAI-compatible endpoint).
+AI_BASE_URL=
 MIDTRANS_SERVER_KEY=
 MIDTRANS_CLIENT_KEY=
 MIDTRANS_IS_PRODUCTION=false

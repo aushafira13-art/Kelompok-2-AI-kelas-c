@@ -1,12 +1,14 @@
 import { useState, type FormEvent } from "react";
-import { useOutletContext } from "react-router-dom";
+import { Link, useOutletContext } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { CalendarClock, CheckCircle2, Copy, Loader2, ListTodo, TriangleAlert, UserPlus, Users } from "lucide-react";
+import { AiInsights } from "@/features/ai/AiInsights";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input, Label } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { useInviteMember, useInvitations, useWorkspaceMetrics } from "@/features/workspaces/queries";
+import { useTasks } from "@/features/workspaces/product-queries";
 import { ApiError } from "@/lib/api";
 import type { WorkspaceOutletContext } from "./WorkspaceLayout";
 
@@ -16,6 +18,17 @@ export function OverviewPage() {
   const { data: metricsData, isLoading: metricsLoading } = useWorkspaceMetrics(workspace.id);
   const metrics = metricsData?.metrics;
   const canInvite = role === "owner" || role === "admin";
+  const { data: tasksData } = useTasks(workspace.id);
+  const tasks = tasksData?.tasks ?? [];
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const upcoming = tasks
+    .filter((task) => task.due_date && task.status !== "done")
+    .sort((a, b) => (a.due_date ?? "").localeCompare(b.due_date ?? ""))
+    .slice(0, 5);
+  const recent = [...tasks]
+    .sort((a, b) => b.updated_at.localeCompare(a.updated_at))
+    .slice(0, 5);
 
   const cards = [
     { key: "projects", label: t("app.overview.metrics.projects"), value: metrics?.projects, icon: ListTodo },
@@ -91,6 +104,68 @@ export function OverviewPage() {
         </Card>
 
         {canInvite ? <InviteCard workspaceId={workspace.id} /> : null}
+      </div>
+
+      <AiInsights workspaceId={workspace.id} />
+
+      <div className="grid gap-6 lg:grid-cols-2">
+        <Card>
+          <CardContent className="pt-6">
+            <h3 className="font-display text-base font-semibold text-ink">{t("app.overview.deadlines.title")}</h3>
+            {upcoming.length === 0 ? (
+              <p className="mt-4 text-sm text-ink-muted">{t("app.overview.deadlines.empty")}</p>
+            ) : (
+              <ul className="mt-4 flex flex-col gap-2.5">
+                {upcoming.map((task) => {
+                  const due = task.due_date ? new Date(`${task.due_date}T00:00:00`) : null;
+                  const overdue = due ? due < today : false;
+                  return (
+                    <li key={task.id} className="flex items-center justify-between gap-3">
+                      <Link
+                        to={`/app/w/${workspace.id}/projects/${task.project_id}`}
+                        className="min-w-0 flex-1 truncate text-sm font-medium text-ink hover:text-primary-600"
+                      >
+                        {task.title}
+                      </Link>
+                      <span
+                        className={
+                          overdue
+                            ? "shrink-0 rounded-full bg-rose-100 px-2.5 py-0.5 text-xs font-semibold text-rose-700"
+                            : "shrink-0 rounded-full bg-canvas px-2.5 py-0.5 text-xs font-medium text-ink-soft"
+                        }
+                      >
+                        {overdue ? t("app.overview.deadlines.overdue") : due?.toLocaleDateString(undefined, { month: "short", day: "numeric" })}
+                      </span>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardContent className="pt-6">
+            <h3 className="font-display text-base font-semibold text-ink">{t("app.overview.activity.title")}</h3>
+            {recent.length === 0 ? (
+              <p className="mt-4 text-sm text-ink-muted">{t("app.overview.activity.empty")}</p>
+            ) : (
+              <ul className="mt-4 flex flex-col gap-2.5">
+                {recent.map((task) => (
+                  <li key={task.id} className="flex items-center justify-between gap-3">
+                    <span className="min-w-0 flex-1 truncate text-sm text-ink">
+                      <span className="font-medium">{task.title}</span>{" "}
+                      <span className="text-ink-muted">{t("app.overview.activity.updated")}</span>
+                    </span>
+                    <span className="shrink-0 text-xs text-ink-muted">
+                      {new Date(task.updated_at).toLocaleDateString(undefined, { month: "short", day: "numeric" })}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </CardContent>
+        </Card>
       </div>
     </div>
   );

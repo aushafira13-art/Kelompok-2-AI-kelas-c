@@ -301,10 +301,10 @@
         "badge": "Most popular",
         "cta": "Choose Pro",
         "features": [
-          "Unlimited active workspaces",
+          "Up to 20 active workspaces",
           "Up to 20 members per workspace",
-          "AI task generator",
-          "Advanced analytics",
+          "AI task generator and insights",
+          "Workspace analytics",
           "Priority email support"
         ]
       },
@@ -314,10 +314,10 @@
         "cta": "Choose Organization",
         "features": [
           "Everything in Pro",
-          "Organization dashboard",
-          "Multiple workspace management",
-          "Advanced reporting",
-          "Dedicated onboarding"
+          "Unlimited active workspaces",
+          "Up to 100 members per workspace",
+          "Expanded AI insights",
+          "Priority email support"
         ]
       }
     },
@@ -330,37 +330,37 @@
         {
           "label": "Active workspaces",
           "free": "2",
-          "pro": "Unlimited",
+          "pro": "20",
           "organization": "Unlimited"
         },
         {
           "label": "Members per workspace",
           "free": "5",
           "pro": "20",
-          "organization": "20+"
+          "organization": "100"
         },
         {
-          "label": "Kanban and calendar",
+          "label": "Projects, kanban and calendar",
           "free": "Included",
           "pro": "Included",
           "organization": "Included"
         },
         {
-          "label": "AI task generator",
+          "label": "AI task generator and insights",
           "free": "—",
           "pro": "Included",
           "organization": "Included"
         },
         {
-          "label": "Advanced analytics",
-          "free": "—",
+          "label": "Workspace analytics",
+          "free": "Basic",
           "pro": "Included",
           "organization": "Included"
         },
         {
-          "label": "Organization dashboard",
-          "free": "—",
-          "pro": "—",
+          "label": "Meeting scheduler",
+          "free": "Included",
+          "pro": "Included",
           "organization": "Included"
         }
       ]
@@ -597,6 +597,16 @@
         "submit": "Send invitation",
         "success": "Invitation created. Share this link:",
         "empty": "No pending invitations."
+      },
+      "deadlines": {
+        "title": "Upcoming deadlines",
+        "empty": "No deadlines on the horizon.",
+        "overdue": "Overdue"
+      },
+      "activity": {
+        "title": "Recent activity",
+        "empty": "Nothing has moved yet.",
+        "updated": "updated"
       }
     },
     "roles": {
@@ -611,7 +621,274 @@
       "copied": "Copied"
     },
     "errors": {
-      "loadFailed": "Could not load this workspace."
+      "loadFailed": "Could not load this workspace.",
+      "saveFailed": "Could not save your changes.",
+      "actionFailed": "That action failed. Try again."
+    },
+    "common": {
+      "cancel": "Cancel",
+      "save": "Save changes",
+      "create": "Create",
+      "delete": "Delete",
+      "edit": "Edit",
+      "close": "Close",
+      "saving": "Saving…",
+      "deleting": "Deleting…",
+      "required": "Required",
+      "optional": "Optional",
+      "search": "Search",
+      "none": "None",
+      "unassigned": "Unassigned",
+      "confirmDelete": "Yes, delete"
+    },
+    "projects": {
+      "title": "Projects",
+      "subtitle": "Plan the work, then break it into tasks.",
+      "new": "New project",
+      "name": "Project name",
+      "namePlaceholder": "Usability study",
+      "description": "Description",
+      "descriptionPlaceholder": "What will this project deliver?",
+      "deadline": "Deadline",
+      "status": "Status",
+      "create": "Create project",
+      "save": "Save project",
+      "empty": {
+        "title": "No projects yet",
+        "body": "Create your first project to start organising tasks."
+      },
+      "archivedEmpty": "No archived projects.",
+      "showArchived": "Show archived",
+      "hideArchived": "Hide active",
+      "archive": "Archive",
+      "unarchive": "Restore",
+      "open": "Open board",
+      "progress": "{{done}} of {{total}} tasks done",
+      "noTasks": "No tasks yet",
+      "deleteTitle": "Delete project?",
+      "deleteBody": "This permanently deletes the project and all of its tasks and comments.",
+      "created": "Project created",
+      "updated": "Project updated",
+      "archived": "Project archived",
+      "deleted": "Project deleted",
+      "statuses": {
+        "planning": "Planning",
+        "active": "Active",
+        "on_hold": "On hold",
+        "completed": "Completed",
+        "archived": "Archived"
+      }
+    },
+    "board": {
+      "back": "Back to projects",
+      "allProjects": "All tasks",
+      "newTask": "New task",
+      "searchPlaceholder": "Search tasks…",
+      "allAssignees": "Everyone",
+      "allPriorities": "Any priority",
+      "columns": {
+        "todo": "To do",
+        "in_progress": "In progress",
+        "review": "Review",
+        "done": "Done"
+      },
+      "emptyColumn": "Drop a task here",
+      "noTasks": "No tasks match these filters.",
+      "task": {
+        "title": "Task title",
+        "description": "Description",
+        "assignee": "Assignee",
+        "dueDate": "Due date",
+        "priority": "Priority",
+        "status": "Status",
+        "hours": "Estimated hours",
+        "create": "Create task",
+        "save": "Save task",
+        "delete": "Delete task",
+        "deleteTitle": "Delete task?",
+        "deleteBody": "The task and its comments will be removed."
+      },
+      "priorities": {
+        "low": "Low",
+        "medium": "Medium",
+        "high": "High",
+        "urgent": "Urgent"
+      },
+      "comments": {
+        "title": "Comments",
+        "placeholder": "Write a comment…",
+        "submit": "Post comment",
+        "empty": "No comments yet.",
+        "delete": "Delete comment",
+        "failed": "Could not post the comment."
+      },
+      "moved": "Task moved",
+      "created": "Task created",
+      "updated": "Task updated",
+      "deleted": "Task deleted",
+      "moveFailed": "Could not move the task. Try again.",
+      "roster": {
+        "title": "Project roster",
+        "body": "Pick who works on this project.",
+        "manage": "Manage roster",
+        "save": "Save roster",
+        "empty": "No one assigned yet.",
+        "saved": "Roster updated"
+      }
+    },
+    "calendar": {
+      "title": "Calendar",
+      "subtitle": "Deadlines and meetings in one view.",
+      "today": "Today",
+      "prev": "Previous month",
+      "next": "Next month",
+      "weekdays": {
+        "mon": "Mon",
+        "tue": "Tue",
+        "wed": "Wed",
+        "thu": "Thu",
+        "fri": "Fri",
+        "sat": "Sat",
+        "sun": "Sun"
+      },
+      "deadlines": "Task deadlines",
+      "meetings": "Meetings",
+      "noEvents": "Nothing scheduled.",
+      "newMeeting": "Schedule meeting",
+      "meetingTitle": "Meeting title",
+      "meetingTitlePlaceholder": "Sprint sync",
+      "start": "Starts",
+      "end": "Ends",
+      "location": "Location",
+      "locationPlaceholder": "Google Meet or room 3B",
+      "description": "Agenda",
+      "create": "Schedule meeting",
+      "delete": "Delete meeting",
+      "deleteTitle": "Delete meeting?",
+      "deleteBody": "Everyone will lose the invitation and availability answers.",
+      "emptyDay": "No events on this day.",
+      "dayDetails": "{{count}} events",
+      "statuses": {
+        "proposed": "Proposed",
+        "confirmed": "Confirmed",
+        "cancelled": "Cancelled"
+      },
+      "availability": {
+        "title": "Availability",
+        "body": "Mark the slots you can attend.",
+        "available": "Available",
+        "unavailable": "Unavailable",
+        "save": "Save availability",
+        "saved": "Availability saved",
+        "empty": "No slots proposed yet."
+      }
+    },
+    "members": {
+      "title": "Members",
+      "subtitle": "Everyone with access to this workspace.",
+      "invite": "Invite member",
+      "email": "Email address",
+      "role": "Role",
+      "send": "Send invitation",
+      "pending": "Pending invitations",
+      "empty": "No members yet.",
+      "remove": "Remove",
+      "removeTitle": "Remove member?",
+      "removeBody": "They lose access immediately. Their tasks stay in the workspace.",
+      "changeRole": "Change role",
+      "you": "You",
+      "roleUpdated": "Role updated",
+      "removed": "Member removed",
+      "invited": "Invitation created"
+    },
+    "settings": {
+      "title": "Settings",
+      "subtitle": "Workspace details and plan.",
+      "general": "General",
+      "name": "Workspace name",
+      "description": "Description",
+      "save": "Save changes",
+      "saved": "Workspace updated",
+      "plan": "Current plan",
+      "planBody": "Your workspace is on the {{plan}} plan.",
+      "upgrade": "Compare plans",
+      "danger": "Danger zone",
+      "deleteWorkspace": "Delete workspace",
+      "deleteBody": "This permanently deletes the workspace, its projects, tasks, and meetings. This cannot be undone.",
+      "deleteTitle": "Delete this workspace?",
+      "deleted": "Workspace deleted",
+      "slug": "Workspace URL",
+      "readOnly": "Only workspace owners and admins can edit these settings.",
+      "viewPlans": "View plans",
+      "delete": "Delete workspace",
+      "deleteConfirm": "This permanently deletes {name}, its projects, tasks and meetings.",
+      "typeToConfirm": "Type {name} to confirm"
+    },
+    "notifications": {
+      "title": "Notifications",
+      "empty": "You are all caught up.",
+      "markAll": "Mark all as read",
+      "unread": "{{count}} unread",
+      "viewAll": "View all"
+    },
+    "ai": {
+      "genericError": "The AI request failed. Please try again.",
+      "created": "{{count}} tasks added",
+      "tasks": {
+        "title": "Generate tasks with AI",
+        "body": "Describe the work and let AI draft tasks you can edit before saving.",
+        "placeholder": "e.g. Plan a usability test with 5 students, recruit participants, prepare the script, run sessions, and write the findings report.",
+        "count": "Tasks",
+        "generate": "Generate",
+        "generating": "Generating…",
+        "save": "Add {{count}} tasks"
+      },
+      "insights": {
+        "title": "AI insights",
+        "body": "Analyse workload balance or summarise project health. Results are suggestions only — nothing is changed automatically.",
+        "workload": "Balance workload",
+        "summary": "Summarise progress",
+        "empty": "Run an analysis to see suggestions here.",
+        "bottlenecks": "Bottlenecks",
+        "recommendations": "Recommendations"
+      }
+    },
+    "billing": {
+      "plans": {
+        "free": "Free",
+        "pro": "Pro",
+        "organization": "Organization"
+      },
+      "status": {
+        "active": "active",
+        "past_due": "payment due",
+        "canceled": "canceled",
+        "expired": "expired",
+        "pending": "pending payment"
+      },
+      "intervals": {
+        "monthly": "month",
+        "yearly": "year"
+      },
+      "limits": {
+        "members": "Members",
+        "workspaces": "Workspaces",
+        "ai": "AI features"
+      },
+      "unlimited": "Unlimited",
+      "included": "Included",
+      "notIncluded": "Not included",
+      "renews": "Renews {{date}}",
+      "upgrade": "Upgrade",
+      "current": "Current plan",
+      "ownerOnly": "Only the workspace owner can change the plan.",
+      "notConfigured": "Payments are not configured on this server. Set MIDTRANS_SERVER_KEY and MIDTRANS_CLIENT_KEY to enable checkout.",
+      "failed": "Checkout could not be started. Please try again.",
+      "cancel": "Cancel subscription",
+      "cancelTitle": "Cancel subscription?",
+      "cancelBody": "This immediately returns the workspace to the Free plan.",
+      "cancelNote": "Members above the Free limit keep access but new invites and AI features stop working. Data is kept.",
+      "cancelConfirm": "Yes, downgrade"
     }
   }
 }

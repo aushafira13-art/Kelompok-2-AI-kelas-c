@@ -85,6 +85,86 @@ export type WorkspaceMetrics = {
   upcoming_meetings: number;
 };
 
+export type ProjectStatus = "planning" | "active" | "on_hold" | "completed" | "archived";
+
+export type Project = {
+  id: string;
+  workspace_id: string;
+  name: string;
+  description: string;
+  status: ProjectStatus;
+  deadline: string | null;
+  archived_at: string | null;
+  created_at: string;
+  task_count: number;
+  done_count: number;
+  progress: number;
+};
+
+export type TaskStatus = "todo" | "in_progress" | "review" | "done";
+export type TaskPriority = "low" | "medium" | "high" | "urgent";
+
+export type Task = {
+  id: string;
+  project_id: string;
+  workspace_id: string;
+  title: string;
+  description: string;
+  status: TaskStatus;
+  priority: TaskPriority;
+  assignee_id: string | null;
+  due_date: string | null;
+  estimated_hours: number | null;
+  position: number;
+  completed_at: string | null;
+  created_at: string;
+  updated_at: string;
+  assignee: { id: string; full_name: string; avatar_url: string | null } | null;
+};
+
+export type TaskComment = {
+  id: string;
+  task_id: string;
+  author_id: string;
+  body: string;
+  created_at: string;
+  author: { id: string; full_name: string; avatar_url: string | null } | null;
+};
+
+export type Meeting = {
+  id: string;
+  workspace_id: string;
+  project_id: string | null;
+  title: string;
+  description: string;
+  starts_at: string;
+  ends_at: string;
+  location: string;
+  status: "proposed" | "confirmed" | "cancelled";
+  created_by: string;
+  created_at: string;
+};
+
+export type AvailabilitySlot = {
+  id: string;
+  meeting_id: string;
+  user_id: string;
+  slot: string;
+  available: boolean;
+  member?: { id: string; full_name: string } | null;
+};
+
+export type AppNotification = {
+  id: string;
+  workspace_id: string | null;
+  type: string;
+  title: string;
+  body: string;
+  link: string | null;
+  read_at: string | null;
+  created_at: string;
+};
+
 export type Invitation = {
   id: string;
   email: string;

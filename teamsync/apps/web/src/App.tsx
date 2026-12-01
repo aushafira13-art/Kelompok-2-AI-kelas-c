@@ -42,6 +42,21 @@ const WorkspaceLayout = lazy(() =>
 const OverviewPage = lazy(() =>
   import("@/pages/app/OverviewPage").then((module) => ({ default: module.OverviewPage })),
 );
+const ProjectsPage = lazy(() =>
+  import("@/pages/app/ProjectsPage").then((module) => ({ default: module.ProjectsPage })),
+);
+const ProjectBoardPage = lazy(() =>
+  import("@/pages/app/ProjectBoardPage").then((module) => ({ default: module.ProjectBoardPage })),
+);
+const CalendarPage = lazy(() =>
+  import("@/pages/app/CalendarPage").then((module) => ({ default: module.CalendarPage })),
+);
+const MembersPage = lazy(() =>
+  import("@/pages/app/MembersPage").then((module) => ({ default: module.MembersPage })),
+);
+const SettingsPage = lazy(() =>
+  import("@/pages/app/SettingsPage").then((module) => ({ default: module.SettingsPage })),
+);
 const InviteAcceptPage = lazy(() =>
   import("@/pages/app/InviteAcceptPage").then((module) => ({ default: module.InviteAcceptPage })),
 );
@@ -98,6 +113,11 @@ export default function App() {
                 <Route index element={<WorkspacesPage />} />
                 <Route path="w/:workspaceId" element={<WorkspaceLayout />}>
                   <Route index element={<OverviewPage />} />
+                  <Route path="projects" element={<ProjectsPage />} />
+                  <Route path="projects/:projectId" element={<ProjectBoardPage />} />
+                  <Route path="calendar" element={<CalendarPage />} />
+                  <Route path="members" element={<MembersPage />} />
+                  <Route path="settings" element={<SettingsPage />} />
                 </Route>
               </Route>
             </Routes>

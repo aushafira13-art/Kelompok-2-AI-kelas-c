@@ -5,7 +5,13 @@ import type { AppEnv } from "./env";
 import { missingConfig } from "./lib/db";
 import { fail } from "./lib/http";
 import { requireAuth } from "./middleware/auth";
+import { aiRoutes } from "./routes/ai";
+import { billingRoutes, midtransWebhook } from "./routes/billing";
+import { meetingRoutes } from "./routes/meetings";
+import { notificationRoutes } from "./routes/notifications";
 import { profileRoutes } from "./routes/profile";
+import { projectRoutes } from "./routes/projects";
+import { taskRoutes } from "./routes/tasks";
 import { invitationRoutes, workspaceRoutes } from "./routes/workspaces";
 
 const app = new Hono<AppEnv>();
@@ -16,7 +22,7 @@ app.use("/api/*", async (c, next) => {
   const origin = c.env.APP_ORIGIN || "http://127.0.0.1:5173";
   return cors({
     origin,
-    allowMethods: ["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
+    allowMethods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
     allowHeaders: ["Authorization", "Content-Type"],
     maxAge: 86400,
   })(c, next);
@@ -46,6 +52,13 @@ app.use("/api/*", requireAuth);
 app.route("/api/me", profileRoutes);
 app.route("/api/workspaces", workspaceRoutes);
 app.route("/api/invitations", invitationRoutes);
+app.route("/api/projects", projectRoutes);
+app.route("/api/tasks", taskRoutes);
+app.route("/api/meetings", meetingRoutes);
+app.route("/api/notifications", notificationRoutes);
+app.route("/api/ai", aiRoutes);
+app.route("/api/billing", billingRoutes);
+app.route("/webhooks/midtrans", midtransWebhook);
 
 app.notFound((c) => fail(c, 404, "not_found", "Route not found."));
 

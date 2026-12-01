@@ -7,6 +7,7 @@ export interface Env {
   AI_PROVIDER?: string;
   AI_API_KEY?: string;
   AI_MODEL?: string;
+  AI_BASE_URL?: string;
   MIDTRANS_SERVER_KEY?: string;
   MIDTRANS_CLIENT_KEY?: string;
   MIDTRANS_IS_PRODUCTION?: string;

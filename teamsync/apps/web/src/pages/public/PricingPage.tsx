@@ -13,8 +13,8 @@ type TierId = "free" | "pro" | "organization";
 
 const PRICES: Record<TierId, Record<Billing, number>> = {
   free: { monthly: 0, yearly: 0 },
-  pro: { monthly: 49000, yearly: 39000 },
-  organization: { monthly: 149000, yearly: 119000 },
+  pro: { monthly: 29000, yearly: 23000 },
+  organization: { monthly: 99000, yearly: 79000 },
 };
 
 const TIERS: TierId[] = ["free", "pro", "organization"];

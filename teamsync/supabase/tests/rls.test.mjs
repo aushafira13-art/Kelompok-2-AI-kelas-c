@@ -307,6 +307,49 @@ await check("workspace_metrics is membership-guarded", async () => {
   await expectError(asUser(GITA, () => db.query("select public.workspace_metrics($1)", [WS])), "not_a_workspace_member");
 });
 
+await check("project roster follows workspace roles", async () => {
+  const added = await asUser(BAGAS, () =>
+    db.query(
+      `insert into public.project_members (project_id, user_id, workspace_id, added_by)
+       values ($1,$2,$3,$4) returning user_id`,
+      [PROJECT, DIMAS, WS, BAGAS],
+    ),
+  );
+  assert(added.rows.length === 1, "admin can add a workspace member to the project");
+
+  await expectError(
+    asUser(FIKA, () =>
+      db.query(
+        `insert into public.project_members (project_id, user_id, workspace_id)
+         values ($1,$2,$3)`,
+        [PROJECT, FIKA, WS],
+      ),
+    ),
+    "row-level security",
+  );
+
+  const outsider = await asUser(GITA, () => db.query("select * from public.project_members"));
+  assert(outsider.rows.length === 0, "non-members cannot read the roster");
+});
+
+await check("subscription is member-readable and billing-only to change", async () => {
+  const member = await asUser(AYU, () => db.query("select plan, status from public.subscriptions where workspace_id = $1", [WS]));
+  assert(member.rows.length === 1, "members can read their workspace subscription");
+
+  const outsider = await asUser(GITA, () => db.query("select * from public.subscriptions"));
+  assert(outsider.rows.length === 0, "non-members cannot read subscriptions");
+
+  await expectError(
+    asUser(AYU, () => db.query("update public.workspaces set plan = 'pro' where id = $1", [WS])),
+    "plan_change_requires_billing",
+  );
+
+  await expectError(
+    asUser(AYU, () => db.query("insert into public.webhook_events (provider, event_id, payload) values ('midtrans','x','{}')")),
+    "row-level security",
+  );
+});
+
 // ------------------------------------------------------------------ report
 const failed = results.filter((r) => !r.ok);
 for (const r of results) {

@@ -5,6 +5,7 @@ import { Logo } from "@/components/shared/Logo";
 import { LanguageSwitcher } from "@/components/shared/LanguageSwitcher";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/features/auth/auth-context";
+import { NotificationBell } from "@/features/notifications/NotificationBell";
 import { cn } from "@/lib/utils";
 
 export function AppLayout() {
@@ -46,6 +47,7 @@ export function AppLayout() {
           </nav>
 
           <div className="ml-auto flex items-center gap-2">
+            <NotificationBell />
             <LanguageSwitcher />
             <div className="hidden max-w-40 truncate text-sm text-ink-soft sm:block" title={displayName}>
               {displayName}

@@ -301,10 +301,10 @@
         "badge": "Paling populer",
         "cta": "Pilih Pro",
         "features": [
-          "Ruang kerja aktif tanpa batas",
+          "Hingga 20 ruang kerja aktif",
           "Hingga 20 anggota per ruang kerja",
-          "Generator tugas AI",
-          "Analitik lanjutan",
+          "Generator tugas dan wawasan AI",
+          "Analitik ruang kerja",
           "Dukungan email prioritas"
         ]
       },
@@ -314,10 +314,10 @@
         "cta": "Pilih Organization",
         "features": [
           "Semua di Pro",
-          "Dasbor organisasi",
-          "Pengelolaan banyak ruang kerja",
-          "Pelaporan lanjutan",
-          "Onboarding khusus"
+          "Ruang kerja aktif tanpa batas",
+          "Hingga 100 anggota per ruang kerja",
+          "Wawasan AI lebih luas",
+          "Dukungan email prioritas"
         ]
       }
     },
@@ -330,37 +330,37 @@
         {
           "label": "Ruang kerja aktif",
           "free": "2",
-          "pro": "Tanpa batas",
+          "pro": "20",
           "organization": "Tanpa batas"
         },
         {
           "label": "Anggota per ruang kerja",
           "free": "5",
           "pro": "20",
-          "organization": "20+"
+          "organization": "100"
         },
         {
-          "label": "Kanban dan kalender",
+          "label": "Proyek, kanban, dan kalender",
           "free": "Termasuk",
           "pro": "Termasuk",
           "organization": "Termasuk"
         },
         {
-          "label": "Generator tugas AI",
+          "label": "Generator tugas dan wawasan AI",
           "free": "—",
           "pro": "Termasuk",
           "organization": "Termasuk"
         },
         {
-          "label": "Analitik lanjutan",
-          "free": "—",
+          "label": "Analitik ruang kerja",
+          "free": "Dasar",
           "pro": "Termasuk",
           "organization": "Termasuk"
         },
         {
-          "label": "Dasbor organisasi",
-          "free": "—",
-          "pro": "—",
+          "label": "Penjadwal rapat",
+          "free": "Termasuk",
+          "pro": "Termasuk",
           "organization": "Termasuk"
         }
       ]
@@ -597,6 +597,16 @@
         "submit": "Kirim undangan",
         "success": "Undangan dibuat. Bagikan tautan ini:",
         "empty": "Belum ada undangan tertunda."
+      },
+      "deadlines": {
+        "title": "Tenggat terdekat",
+        "empty": "Belum ada tenggat dalam waktu dekat.",
+        "overdue": "Terlambat"
+      },
+      "activity": {
+        "title": "Aktivitas terbaru",
+        "empty": "Belum ada aktivitas.",
+        "updated": "diperbarui"
       }
     },
     "roles": {
@@ -611,7 +621,274 @@
       "copied": "Tersalin"
     },
     "errors": {
-      "loadFailed": "Tidak dapat memuat ruang kerja ini."
+      "loadFailed": "Ruang kerja gagal dimuat.",
+      "saveFailed": "Perubahan gagal disimpan.",
+      "actionFailed": "Tindakan gagal. Coba lagi."
+    },
+    "common": {
+      "cancel": "Batal",
+      "save": "Simpan perubahan",
+      "create": "Buat",
+      "delete": "Hapus",
+      "edit": "Ubah",
+      "close": "Tutup",
+      "saving": "Menyimpan…",
+      "deleting": "Menghapus…",
+      "required": "Wajib",
+      "optional": "Opsional",
+      "search": "Cari",
+      "none": "Tidak ada",
+      "unassigned": "Belum ditugaskan",
+      "confirmDelete": "Ya, hapus"
+    },
+    "projects": {
+      "title": "Proyek",
+      "subtitle": "Rencanakan pekerjaan, lalu pecah menjadi tugas.",
+      "new": "Proyek baru",
+      "name": "Nama proyek",
+      "namePlaceholder": "Studi kegunaan",
+      "description": "Deskripsi",
+      "descriptionPlaceholder": "Apa hasil dari proyek ini?",
+      "deadline": "Tenggat",
+      "status": "Status",
+      "create": "Buat proyek",
+      "save": "Simpan proyek",
+      "empty": {
+        "title": "Belum ada proyek",
+        "body": "Buat proyek pertama untuk mulai mengatur tugas."
+      },
+      "archivedEmpty": "Tidak ada proyek yang diarsipkan.",
+      "showArchived": "Tampilkan arsip",
+      "hideArchived": "Sembunyikan arsip",
+      "archive": "Arsipkan",
+      "unarchive": "Pulihkan",
+      "open": "Buka papan",
+      "progress": "{{done}} dari {{total}} tugas selesai",
+      "noTasks": "Belum ada tugas",
+      "deleteTitle": "Hapus proyek?",
+      "deleteBody": "Proyek beserta semua tugas dan komentarnya akan dihapus permanen.",
+      "created": "Proyek dibuat",
+      "updated": "Proyek diperbarui",
+      "archived": "Proyek diarsipkan",
+      "deleted": "Proyek dihapus",
+      "statuses": {
+        "planning": "Perencanaan",
+        "active": "Aktif",
+        "on_hold": "Ditahan",
+        "completed": "Selesai",
+        "archived": "Diarsipkan"
+      }
+    },
+    "board": {
+      "back": "Kembali ke proyek",
+      "allProjects": "Semua tugas",
+      "newTask": "Tugas baru",
+      "searchPlaceholder": "Cari tugas…",
+      "allAssignees": "Semua orang",
+      "allPriorities": "Semua prioritas",
+      "columns": {
+        "todo": "Akan dikerjakan",
+        "in_progress": "Dikerjakan",
+        "review": "Ditinjau",
+        "done": "Selesai"
+      },
+      "emptyColumn": "Letakkan tugas di sini",
+      "noTasks": "Tidak ada tugas yang cocok.",
+      "task": {
+        "title": "Judul tugas",
+        "description": "Deskripsi",
+        "assignee": "Penanggung jawab",
+        "dueDate": "Tenggat",
+        "priority": "Prioritas",
+        "status": "Status",
+        "hours": "Estimasi jam",
+        "create": "Buat tugas",
+        "save": "Simpan tugas",
+        "delete": "Hapus tugas",
+        "deleteTitle": "Hapus tugas?",
+        "deleteBody": "Tugas dan komentarnya akan dihapus."
+      },
+      "priorities": {
+        "low": "Rendah",
+        "medium": "Sedang",
+        "high": "Tinggi",
+        "urgent": "Mendesak"
+      },
+      "comments": {
+        "title": "Komentar",
+        "placeholder": "Tulis komentar…",
+        "submit": "Kirim komentar",
+        "empty": "Belum ada komentar.",
+        "delete": "Hapus komentar",
+        "failed": "Komentar gagal dikirim."
+      },
+      "moved": "Tugas dipindahkan",
+      "created": "Tugas dibuat",
+      "updated": "Tugas diperbarui",
+      "deleted": "Tugas dihapus",
+      "moveFailed": "Tugas gagal dipindahkan. Coba lagi.",
+      "roster": {
+        "title": "Anggota proyek",
+        "body": "Pilih siapa yang mengerjakan proyek ini.",
+        "manage": "Atur anggota",
+        "save": "Simpan anggota",
+        "empty": "Belum ada yang ditugaskan.",
+        "saved": "Anggota proyek diperbarui"
+      }
+    },
+    "calendar": {
+      "title": "Kalender",
+      "subtitle": "Tenggat dan rapat dalam satu tampilan.",
+      "today": "Hari ini",
+      "prev": "Bulan sebelumnya",
+      "next": "Bulan berikutnya",
+      "weekdays": {
+        "mon": "Sen",
+        "tue": "Sel",
+        "wed": "Rab",
+        "thu": "Kam",
+        "fri": "Jum",
+        "sat": "Sab",
+        "sun": "Min"
+      },
+      "deadlines": "Tenggat tugas",
+      "meetings": "Rapat",
+      "noEvents": "Belum ada jadwal.",
+      "newMeeting": "Jadwalkan rapat",
+      "meetingTitle": "Judul rapat",
+      "meetingTitlePlaceholder": "Sinkronisasi sprint",
+      "start": "Mulai",
+      "end": "Selesai",
+      "location": "Lokasi",
+      "locationPlaceholder": "Google Meet atau ruang 3B",
+      "description": "Agenda",
+      "create": "Jadwalkan rapat",
+      "delete": "Hapus rapat",
+      "deleteTitle": "Hapus rapat?",
+      "deleteBody": "Semua peserta kehilangan undangan dan jawaban ketersediaan.",
+      "emptyDay": "Tidak ada acara pada hari ini.",
+      "dayDetails": "{{count}} acara",
+      "statuses": {
+        "proposed": "Diusulkan",
+        "confirmed": "Dikonfirmasi",
+        "cancelled": "Dibatalkan"
+      },
+      "availability": {
+        "title": "Ketersediaan",
+        "body": "Tandai slot yang bisa kamu hadiri.",
+        "available": "Bisa",
+        "unavailable": "Tidak bisa",
+        "save": "Simpan ketersediaan",
+        "saved": "Ketersediaan disimpan",
+        "empty": "Belum ada slot yang diusulkan."
+      }
+    },
+    "members": {
+      "title": "Anggota",
+      "subtitle": "Semua orang yang punya akses ke ruang kerja ini.",
+      "invite": "Undang anggota",
+      "email": "Alamat email",
+      "role": "Peran",
+      "send": "Kirim undangan",
+      "pending": "Undangan menunggu",
+      "empty": "Belum ada anggota.",
+      "remove": "Keluarkan",
+      "removeTitle": "Keluarkan anggota?",
+      "removeBody": "Aksesnya dicabut segera. Tugasnya tetap tersimpan di ruang kerja.",
+      "changeRole": "Ubah peran",
+      "you": "Kamu",
+      "roleUpdated": "Peran diperbarui",
+      "removed": "Anggota dikeluarkan",
+      "invited": "Undangan dibuat"
+    },
+    "settings": {
+      "title": "Pengaturan",
+      "subtitle": "Detail ruang kerja dan paket.",
+      "general": "Umum",
+      "name": "Nama ruang kerja",
+      "description": "Deskripsi",
+      "save": "Simpan perubahan",
+      "saved": "Ruang kerja diperbarui",
+      "plan": "Paket saat ini",
+      "planBody": "Ruang kerja kamu memakai paket {{plan}}.",
+      "upgrade": "Bandingkan paket",
+      "danger": "Zona berbahaya",
+      "deleteWorkspace": "Hapus ruang kerja",
+      "deleteBody": "Ruang kerja beserta proyek, tugas, dan rapatnya akan dihapus permanen. Tindakan ini tidak bisa dibatalkan.",
+      "deleteTitle": "Hapus ruang kerja ini?",
+      "deleted": "Ruang kerja dihapus",
+      "slug": "URL ruang kerja",
+      "readOnly": "Hanya owner dan admin ruang kerja yang dapat mengubah pengaturan ini.",
+      "viewPlans": "Lihat paket",
+      "delete": "Hapus ruang kerja",
+      "deleteConfirm": "Ini menghapus permanen {name}, proyek, tugas, dan rapatnya.",
+      "typeToConfirm": "Ketik {name} untuk konfirmasi"
+    },
+    "notifications": {
+      "title": "Notifikasi",
+      "empty": "Semua sudah dibaca.",
+      "markAll": "Tandai semua dibaca",
+      "unread": "{{count}} belum dibaca",
+      "viewAll": "Lihat semua"
+    },
+    "ai": {
+      "genericError": "Permintaan AI gagal. Coba lagi.",
+      "created": "{{count}} tugas ditambahkan",
+      "tasks": {
+        "title": "Buat tugas dengan AI",
+        "body": "Jelaskan pekerjaannya, AI menyusun draf tugas yang bisa kamu edit sebelum disimpan.",
+        "placeholder": "mis. Rencanakan usability test dengan 5 mahasiswa, rekrut partisipan, siapkan skrip, jalankan sesi, dan tulis laporan temuan.",
+        "count": "Jumlah tugas",
+        "generate": "Buat",
+        "generating": "Membuat…",
+        "save": "Tambah {{count}} tugas"
+      },
+      "insights": {
+        "title": "Wawasan AI",
+        "body": "Analisis keseimbangan beban kerja atau ringkas kesehatan proyek. Hasilnya hanya saran — tidak ada yang diubah otomatis.",
+        "workload": "Seimbangkan beban",
+        "summary": "Ringkas progres",
+        "empty": "Jalankan analisis untuk melihat saran di sini.",
+        "bottlenecks": "Hambatan",
+        "recommendations": "Rekomendasi"
+      }
+    },
+    "billing": {
+      "plans": {
+        "free": "Free",
+        "pro": "Pro",
+        "organization": "Organization"
+      },
+      "status": {
+        "active": "aktif",
+        "past_due": "menunggu pembayaran",
+        "canceled": "dibatalkan",
+        "expired": "kedaluwarsa",
+        "pending": "menunggu pembayaran"
+      },
+      "intervals": {
+        "monthly": "bulan",
+        "yearly": "tahun"
+      },
+      "limits": {
+        "members": "Anggota",
+        "workspaces": "Workspace",
+        "ai": "Fitur AI"
+      },
+      "unlimited": "Tanpa batas",
+      "included": "Termasuk",
+      "notIncluded": "Tidak termasuk",
+      "renews": "Diperpanjang {{date}}",
+      "upgrade": "Upgrade",
+      "current": "Paket saat ini",
+      "ownerOnly": "Hanya owner workspace yang bisa mengubah paket.",
+      "notConfigured": "Pembayaran belum dikonfigurasi di server ini. Set MIDTRANS_SERVER_KEY dan MIDTRANS_CLIENT_KEY untuk mengaktifkan checkout.",
+      "failed": "Checkout gagal dimulai. Coba lagi.",
+      "cancel": "Batalkan langganan",
+      "cancelTitle": "Batalkan langganan?",
+      "cancelBody": "Workspace langsung kembali ke paket Free.",
+      "cancelNote": "Anggota di atas batas Free tetap punya akses, tapi undangan baru dan fitur AI berhenti. Data tetap aman.",
+      "cancelConfirm": "Ya, turunkan paket"
     }
   }
 }
