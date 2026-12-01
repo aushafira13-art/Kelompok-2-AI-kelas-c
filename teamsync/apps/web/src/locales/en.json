@@ -1,0 +1,527 @@
+{
+  "common": {
+    "brand": "TeamSync",
+    "tagline": "One Workspace. Better Collaboration.",
+    "nav": {
+      "features": "Features",
+      "pricing": "Pricing",
+      "faq": "FAQ",
+      "signIn": "Sign in",
+      "getStarted": "Get started",
+      "openMenu": "Open menu",
+      "closeMenu": "Close menu"
+    },
+    "actions": {
+      "learnMore": "Learn more",
+      "backHome": "Back to home",
+      "startFree": "Start for free",
+      "contact": "Talk to us",
+      "skipToContent": "Skip to content"
+    },
+    "language": {
+      "label": "Language",
+      "en": "English",
+      "id": "Bahasa Indonesia"
+    },
+    "footer": {
+      "blurb": "The workspace where student teams plan projects, share progress and actually finish on time.",
+      "product": "Product",
+      "company": "Company",
+      "legal": "Legal",
+      "about": "About",
+      "blog": "Blog",
+      "careers": "Careers",
+      "contact": "Contact",
+      "privacy": "Privacy",
+      "terms": "Terms",
+      "security": "Security",
+      "rights": "All rights reserved.",
+      "builtFor": "Built for campus teams in Indonesia and beyond."
+    }
+  },
+  "landing": {
+    "meta": {
+      "title": "TeamSync — One Workspace. Better Collaboration."
+    },
+    "hero": {
+      "badge": "Built for student teams",
+      "title": "One workspace. Better collaboration.",
+      "subtitle": "Projects, tasks, meetings and progress live in one calm space — so your team stops chasing chats and starts shipping work.",
+      "ctaPrimary": "Start for free",
+      "ctaSecondary": "See how it works",
+      "note": "Free for teams up to 5 people · No credit card required",
+      "preview": {
+        "workspace": "Capstone Project",
+        "members": "8 members",
+        "columnTodo": "To do",
+        "columnProgress": "In progress",
+        "columnReview": "Review",
+        "columnDone": "Done",
+        "taskResearch": "Interview 5 students",
+        "taskWireframe": "Wireframe dashboard",
+        "taskApi": "Connect task API",
+        "taskReport": "Draft progress report",
+        "taskDeck": "Polish final deck",
+        "dueTomorrow": "Due tomorrow",
+        "dueFriday": "Due Friday",
+        "aiBadge": "AI planned 12 tasks",
+        "progressLabel": "Sprint progress",
+        "progressValue": "68%"
+      }
+    },
+    "problem": {
+      "eyebrow": "The messy reality",
+      "title": "Five apps. One deadline. Zero clarity.",
+      "subtitle": "Group work breaks down when the plan lives in someone's chat history.",
+      "items": [
+        {
+          "title": "Tasks scattered in chats",
+          "description": "Assignments get buried under memes and reminders nobody can find again."
+        },
+        {
+          "title": "Deadlines discovered late",
+          "description": "Half the team finds out about the submission the night before."
+        },
+        {
+          "title": "Meetings that never happen",
+          "description": "Scheduling a 30-minute sync takes three days of back-and-forth."
+        }
+      ]
+    },
+    "solution": {
+      "eyebrow": "The TeamSync way",
+      "title": "One shared source of truth",
+      "subtitle": "Everything your team needs to plan, decide and deliver — without another group chat.",
+      "items": [
+        {
+          "title": "Plan together",
+          "description": "Break projects into tasks, assign owners and set priorities in minutes."
+        },
+        {
+          "title": "See progress live",
+          "description": "A kanban board and dashboard that update as work actually moves."
+        },
+        {
+          "title": "Meet without the chaos",
+          "description": "Collect availability and let TeamSync propose the time that works."
+        }
+      ]
+    },
+    "features": {
+      "eyebrow": "Everything in one place",
+      "title": "Built for the way student teams actually work",
+      "subtitle": "Six core tools, one consistent experience across desktop and mobile.",
+      "cta": "Explore all features",
+      "items": [
+        {
+          "title": "Projects",
+          "description": "Group work into projects with owners, deadlines and a clear status."
+        },
+        {
+          "title": "Tasks & kanban",
+          "description": "Drag tasks from to do to done. Every move is saved instantly."
+        },
+        {
+          "title": "Meetings",
+          "description": "Collect availability, spot conflicts and lock the best slot."
+        },
+        {
+          "title": "Calendar",
+          "description": "Deadlines and meetings in one monthly or weekly view."
+        },
+        {
+          "title": "AI task generator",
+          "description": "Describe your project, get a structured plan you can edit before saving."
+        },
+        {
+          "title": "Analytics",
+          "description": "Completion rate, overdue work and workload balance at a glance."
+        }
+      ]
+    },
+    "ai": {
+      "eyebrow": "AI that does the boring part",
+      "title": "Turn a project brief into a plan",
+      "subtitle": "Paste your assignment description, pick a duration, and review a generated task breakdown. Nothing is saved until you approve it.",
+      "steps": [
+        "Describe the project in plain language",
+        "Choose duration and detail level",
+        "Review, edit, then save the tasks you want"
+      ],
+      "cta": "Try the generator",
+      "mock": {
+        "label": "Project brief",
+        "input": "Build a campus event booking site with team registration and an admin dashboard. Deadline in 3 weeks.",
+        "outputLabel": "Suggested tasks",
+        "task1": "Map user flows and requirements",
+        "task2": "Design booking screens",
+        "task3": "Build registration API",
+        "task4": "Admin dashboard",
+        "confirm": "Save 4 tasks"
+      }
+    },
+    "stats": {
+      "title": "Less coordination overhead, more finished work",
+      "items": [
+        {
+          "value": "1",
+          "label": "workspace for the whole team"
+        },
+        {
+          "value": "4",
+          "label": "kanban stages, zero lost updates"
+        },
+        {
+          "value": "2",
+          "label": "languages, Indonesian and English"
+        },
+        {
+          "value": "0",
+          "label": "spreadsheets to reconcile"
+        }
+      ]
+    },
+    "cta": {
+      "title": "Start your next group project here",
+      "subtitle": "Create a workspace, invite your team, and get the first plan out of the way tonight.",
+      "primary": "Create free workspace",
+      "secondary": "Compare plans"
+    }
+  },
+  "featuresPage": {
+    "meta": {
+      "title": "Features — TeamSync"
+    },
+    "hero": {
+      "eyebrow": "Features",
+      "title": "Everything a student team needs, nothing it doesn't",
+      "subtitle": "TeamSync replaces the tangle of chats, spreadsheets and lost files with one focused workspace."
+    },
+    "sections": [
+      {
+        "title": "Plan projects without a spreadsheet",
+        "description": "Give every project an owner, a deadline and a status the whole team can see. Archive what's finished and keep the workspace clean.",
+        "bullets": [
+          "Project owners and deadlines",
+          "Status tracking from planning to done",
+          "Archive instead of delete"
+        ]
+      },
+      {
+        "title": "Tasks that move with the work",
+        "description": "Assign, prioritise and discuss tasks in one place. The kanban board persists every drag, so the board is always the truth.",
+        "bullets": [
+          "Drag and drop across four stages",
+          "Priority, due dates and comments",
+          "Filters for owner, status and priority"
+        ]
+      },
+      {
+        "title": "Meetings decided in minutes",
+        "description": "Invite the team, collect availability and see conflicts before they become a problem. TeamSync recommends the slot with the fewest clashes.",
+        "bullets": [
+          "Availability collection",
+          "Conflict detection",
+          "Saved meeting times"
+        ]
+      },
+      {
+        "title": "A calendar that matches reality",
+        "description": "Deadlines and meetings share one calendar with monthly and weekly views, so nothing hides in a separate app.",
+        "bullets": [
+          "Monthly and weekly views",
+          "Task deadlines and meetings",
+          "Event details on click"
+        ]
+      },
+      {
+        "title": "AI task generation, reviewed by you",
+        "description": "Describe the assignment and get a structured task plan with priorities and estimates. You edit and confirm before anything is saved.",
+        "bullets": [
+          "Structured JSON validated server-side",
+          "Editable suggestions",
+          "Nothing saved without confirmation"
+        ]
+      },
+      {
+        "title": "Analytics the team understands",
+        "description": "Completion rate, overdue tasks and workload per member, calculated from real records rather than guesses.",
+        "bullets": [
+          "Project completion rate",
+          "Overdue and upcoming work",
+          "Workload by member"
+        ]
+      }
+    ],
+    "more": {
+      "title": "Also included",
+      "items": [
+        "Role-based access for owners, admins and members",
+        "Invitation links with expiring tokens",
+        "In-app notifications for assignments and deadlines",
+        "Indonesian and English interface",
+        "Row Level Security on every workspace table",
+        "Responsive layout from phone to desktop"
+      ]
+    }
+  },
+  "pricingPage": {
+    "meta": {
+      "title": "Pricing — TeamSync"
+    },
+    "hero": {
+      "eyebrow": "Pricing",
+      "title": "Free for your first team project",
+      "subtitle": "Start on Free, upgrade when your team grows. Cancel anytime."
+    },
+    "billing": {
+      "monthly": "Monthly",
+      "yearly": "Yearly",
+      "save": "Save 20%",
+      "perMonth": "/month",
+      "billedYearly": "billed yearly",
+      "freeForever": "free forever"
+    },
+    "tiers": {
+      "free": {
+        "name": "Free",
+        "tagline": "For one or two campus projects.",
+        "cta": "Start for free",
+        "features": [
+          "Up to 2 active workspaces",
+          "Up to 5 members per workspace",
+          "Projects, tasks and kanban board",
+          "Basic calendar",
+          "Basic analytics"
+        ]
+      },
+      "pro": {
+        "name": "Pro",
+        "tagline": "For teams shipping every semester.",
+        "badge": "Most popular",
+        "cta": "Choose Pro",
+        "features": [
+          "Unlimited active workspaces",
+          "Up to 20 members per workspace",
+          "AI task generator",
+          "Advanced analytics",
+          "Priority email support"
+        ]
+      },
+      "organization": {
+        "name": "Organization",
+        "tagline": "For student organizations and committees.",
+        "cta": "Choose Organization",
+        "features": [
+          "Everything in Pro",
+          "Organization dashboard",
+          "Multiple workspace management",
+          "Advanced reporting",
+          "Dedicated onboarding"
+        ]
+      }
+    },
+    "note": "Payments are handled server-side through Midtrans. Card details never touch TeamSync servers.",
+    "sandbox": "Billing is currently in sandbox mode while the pilot runs. Upgrades are not charged.",
+    "comparison": {
+      "title": "Compare plans",
+      "feature": "Feature",
+      "rows": [
+        {
+          "label": "Active workspaces",
+          "free": "2",
+          "pro": "Unlimited",
+          "organization": "Unlimited"
+        },
+        {
+          "label": "Members per workspace",
+          "free": "5",
+          "pro": "20",
+          "organization": "20+"
+        },
+        {
+          "label": "Kanban and calendar",
+          "free": "Included",
+          "pro": "Included",
+          "organization": "Included"
+        },
+        {
+          "label": "AI task generator",
+          "free": "—",
+          "pro": "Included",
+          "organization": "Included"
+        },
+        {
+          "label": "Advanced analytics",
+          "free": "—",
+          "pro": "Included",
+          "organization": "Included"
+        },
+        {
+          "label": "Organization dashboard",
+          "free": "—",
+          "pro": "—",
+          "organization": "Included"
+        }
+      ]
+    },
+    "faq": {
+      "title": "Billing questions",
+      "items": [
+        {
+          "q": "Do I need a card to start?",
+          "a": "No. Free workspaces never ask for payment details."
+        },
+        {
+          "q": "What happens when a workspace hits a limit?",
+          "a": "You keep everything you have. New members or workspaces are blocked until you upgrade or archive an old workspace."
+        },
+        {
+          "q": "Can I switch plans later?",
+          "a": "Yes. Plan changes take effect from the next billing cycle and are confirmed server-side."
+        }
+      ]
+    }
+  },
+  "faqPage": {
+    "meta": {
+      "title": "FAQ — TeamSync"
+    },
+    "hero": {
+      "eyebrow": "FAQ",
+      "title": "Questions, answered",
+      "subtitle": "Everything about accounts, workspaces, AI and billing."
+    },
+    "contact": {
+      "title": "Still stuck?",
+      "subtitle": "Send us the detail and we'll get back within one working day.",
+      "cta": "Contact support"
+    },
+    "groups": [
+      {
+        "name": "Getting started",
+        "items": [
+          {
+            "q": "Is TeamSync free?",
+            "a": "Yes. The Free plan covers two active workspaces and five members each, with projects, tasks, kanban, calendar and basic analytics."
+          },
+          {
+            "q": "Who is TeamSync for?",
+            "a": "University students, student organizations, committees and small project teams who need one place to run their work."
+          },
+          {
+            "q": "Can I use it in Indonesian?",
+            "a": "Yes. Switch between Indonesian and English from the language menu; your choice is saved for next time."
+          }
+        ]
+      },
+      {
+        "name": "Workspaces and access",
+        "items": [
+          {
+            "q": "How do roles work?",
+            "a": "Owners control billing and deletion, admins manage members and projects, members work on tasks. Permissions are enforced in the database, not just the interface."
+          },
+          {
+            "q": "How do I invite my team?",
+            "a": "Create an invitation from the workspace, share the link, and the invite expires automatically. Only signed-in users with the link can join."
+          },
+          {
+            "q": "Can someone outside my workspace see my tasks?",
+            "a": "No. Row Level Security restricts every row to members of that workspace."
+          }
+        ]
+      },
+      {
+        "name": "AI features",
+        "items": [
+          {
+            "q": "Does the AI save tasks automatically?",
+            "a": "Never. Generated tasks appear for review; you edit or remove them and confirm the save yourself."
+          },
+          {
+            "q": "What if the AI service is unavailable?",
+            "a": "You get a clear error and a retry action. Nothing is written to your project until a valid, validated response is confirmed."
+          }
+        ]
+      },
+      {
+        "name": "Billing",
+        "items": [
+          {
+            "q": "Which payment methods are supported?",
+            "a": "Midtrans handles Indonesian payment channels such as bank transfer, e-wallet and QRIS. Card details are never stored by TeamSync."
+          },
+          {
+            "q": "How is an upgrade confirmed?",
+            "a": "Only through a verified server-side webhook. A success page in the browser is never treated as proof of payment."
+          }
+        ]
+      }
+    ]
+  },
+  "auth": {
+    "login": {
+      "title": "Welcome back",
+      "subtitle": "Sign in to pick up where your team left off.",
+      "submit": "Sign in",
+      "noAccount": "New to TeamSync?",
+      "createAccount": "Create an account",
+      "forgot": "Forgot password?",
+      "metaTitle": "Sign in — TeamSync"
+    },
+    "register": {
+      "title": "Create your workspace",
+      "subtitle": "Free for up to 5 members. No card needed.",
+      "submit": "Create account",
+      "hasAccount": "Already have an account?",
+      "signIn": "Sign in",
+      "terms": "By creating an account you agree to the Terms and Privacy Policy.",
+      "metaTitle": "Create account — TeamSync"
+    },
+    "forgot": {
+      "title": "Reset your password",
+      "subtitle": "Enter the email you registered with and we'll send a reset link.",
+      "submit": "Send reset link",
+      "sent": "If that email exists, a reset link is on its way.",
+      "back": "Back to sign in",
+      "metaTitle": "Reset password — TeamSync"
+    },
+    "fields": {
+      "name": "Full name",
+      "namePlaceholder": "Ayu Pratama",
+      "email": "Email",
+      "emailPlaceholder": "you@campus.ac.id",
+      "password": "Password",
+      "passwordPlaceholder": "At least 8 characters",
+      "confirmPassword": "Confirm password",
+      "showPassword": "Show password",
+      "hidePassword": "Hide password"
+    },
+    "aside": {
+      "quote": "We stopped losing tasks in group chat. Everything lives in one board now.",
+      "author": "Nadia, Information Systems student",
+      "points": [
+        "One workspace per team",
+        "Roles that match real responsibility",
+        "Indonesian and English"
+      ]
+    },
+    "configNotice": {
+      "title": "Authentication is not connected yet",
+      "body": "Supabase credentials are missing. Add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY to apps/web/.env, then restart the dev server. Forms validate locally but cannot create sessions until then."
+    }
+  },
+  "validation": {
+    "required": "This field is required.",
+    "email": "Enter a valid email address.",
+    "passwordMin": "Password must be at least 8 characters.",
+    "passwordMatch": "Passwords do not match.",
+    "nameMin": "Name must be at least 2 characters."
+  },
+  "notFound": {
+    "title": "This page moved or never existed",
+    "subtitle": "Check the address, or head back to the workspace.",
+    "cta": "Back to home"
+  }
+}

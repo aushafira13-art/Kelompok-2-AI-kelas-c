@@ -1,0 +1,527 @@
+{
+  "common": {
+    "brand": "TeamSync",
+    "tagline": "Satu Ruang Kerja. Kolaborasi Lebih Baik.",
+    "nav": {
+      "features": "Fitur",
+      "pricing": "Harga",
+      "faq": "FAQ",
+      "signIn": "Masuk",
+      "getStarted": "Mulai",
+      "openMenu": "Buka menu",
+      "closeMenu": "Tutup menu"
+    },
+    "actions": {
+      "learnMore": "Pelajari lebih lanjut",
+      "backHome": "Kembali ke beranda",
+      "startFree": "Mulai gratis",
+      "contact": "Hubungi kami",
+      "skipToContent": "Lewati ke konten"
+    },
+    "language": {
+      "label": "Bahasa",
+      "en": "English",
+      "id": "Bahasa Indonesia"
+    },
+    "footer": {
+      "blurb": "Ruang kerja tempat tim mahasiswa merencanakan proyek, berbagi progres, dan benar-benar selesai tepat waktu.",
+      "product": "Produk",
+      "company": "Perusahaan",
+      "legal": "Legal",
+      "about": "Tentang",
+      "blog": "Blog",
+      "careers": "Karier",
+      "contact": "Kontak",
+      "privacy": "Privasi",
+      "terms": "Ketentuan",
+      "security": "Keamanan",
+      "rights": "Seluruh hak dilindungi.",
+      "builtFor": "Dibuat untuk tim kampus di Indonesia dan sekitarnya."
+    }
+  },
+  "landing": {
+    "meta": {
+      "title": "TeamSync — Satu Ruang Kerja. Kolaborasi Lebih Baik."
+    },
+    "hero": {
+      "badge": "Dibuat untuk tim mahasiswa",
+      "title": "Satu ruang kerja. Kolaborasi lebih baik.",
+      "subtitle": "Proyek, tugas, rapat, dan progres ada di satu tempat yang tenang — tim berhenti mengejar chat dan mulai menyelesaikan kerja.",
+      "ctaPrimary": "Mulai gratis",
+      "ctaSecondary": "Lihat cara kerjanya",
+      "note": "Gratis untuk tim hingga 5 orang · Tanpa kartu kredit",
+      "preview": {
+        "workspace": "Proyek Capstone",
+        "members": "8 anggota",
+        "columnTodo": "Belum mulai",
+        "columnProgress": "Dikerjakan",
+        "columnReview": "Review",
+        "columnDone": "Selesai",
+        "taskResearch": "Wawancara 5 mahasiswa",
+        "taskWireframe": "Wireframe dasbor",
+        "taskApi": "Sambungkan API tugas",
+        "taskReport": "Susun draf laporan",
+        "taskDeck": "Rapikan deck final",
+        "dueTomorrow": "Besok",
+        "dueFriday": "Jumat",
+        "aiBadge": "AI menyusun 12 tugas",
+        "progressLabel": "Progres sprint",
+        "progressValue": "68%"
+      }
+    },
+    "problem": {
+      "eyebrow": "Kenyataan yang berantakan",
+      "title": "Lima aplikasi. Satu tenggat. Nol kejelasan.",
+      "subtitle": "Kerja kelompok rusak saat rencananya hanya hidup di riwayat chat seseorang.",
+      "items": [
+        {
+          "title": "Tugas tersebar di chat",
+          "description": "Penugasan tenggelam di antara meme dan pengingat yang tak bisa dicari lagi."
+        },
+        {
+          "title": "Tenggat diketahui telat",
+          "description": "Separuh tim baru tahu soal pengumpulan pada malam sebelumnya."
+        },
+        {
+          "title": "Rapat yang tak pernah jadi",
+          "description": "Menyepakati sinkronisasi 30 menit butuh tiga hari bolak-balik."
+        }
+      ]
+    },
+    "solution": {
+      "eyebrow": "Cara TeamSync",
+      "title": "Satu sumber kebenaran bersama",
+      "subtitle": "Semua yang tim butuhkan untuk merencanakan, memutuskan, dan menyelesaikan — tanpa grup chat tambahan.",
+      "items": [
+        {
+          "title": "Rencanakan bersama",
+          "description": "Pecah proyek jadi tugas, tentukan penanggung jawab dan prioritas dalam hitungan menit."
+        },
+        {
+          "title": "Lihat progres langsung",
+          "description": "Papan kanban dan dasbor yang berubah saat pekerjaan benar-benar bergerak."
+        },
+        {
+          "title": "Rapat tanpa kacau",
+          "description": "Kumpulkan ketersediaan dan biarkan TeamSync mengusulkan waktu yang cocok."
+        }
+      ]
+    },
+    "features": {
+      "eyebrow": "Semua di satu tempat",
+      "title": "Dibuat sesuai cara kerja tim mahasiswa",
+      "subtitle": "Enam alat inti, satu pengalaman konsisten di desktop dan ponsel.",
+      "cta": "Jelajahi semua fitur",
+      "items": [
+        {
+          "title": "Proyek",
+          "description": "Kelompokkan pekerjaan jadi proyek dengan pemilik, tenggat, dan status yang jelas."
+        },
+        {
+          "title": "Tugas & kanban",
+          "description": "Geser tugas dari belum mulai ke selesai. Setiap perubahan langsung tersimpan."
+        },
+        {
+          "title": "Rapat",
+          "description": "Kumpulkan ketersediaan, temukan bentrok, dan kunci waktu terbaik."
+        },
+        {
+          "title": "Kalender",
+          "description": "Tenggat dan rapat dalam satu tampilan bulanan atau mingguan."
+        },
+        {
+          "title": "Generator tugas AI",
+          "description": "Jelaskan proyekmu, dapatkan rencana terstruktur yang bisa diedit sebelum disimpan."
+        },
+        {
+          "title": "Analitik",
+          "description": "Tingkat penyelesaian, pekerjaan telat, dan beban tim dalam sekali lihat."
+        }
+      ]
+    },
+    "ai": {
+      "eyebrow": "AI yang mengerjakan bagian membosankan",
+      "title": "Ubah brief proyek jadi rencana",
+      "subtitle": "Tempel deskripsi tugas kuliahmu, pilih durasi, lalu tinjau rincian tugas yang dihasilkan. Tidak ada yang disimpan sebelum kamu setujui.",
+      "steps": [
+        "Jelaskan proyek dengan bahasa sehari-hari",
+        "Pilih durasi dan tingkat detail",
+        "Tinjau, edit, lalu simpan tugas yang kamu mau"
+      ],
+      "cta": "Coba generator",
+      "mock": {
+        "label": "Brief proyek",
+        "input": "Buat situs pemesanan acara kampus dengan pendaftaran tim dan dasbor admin. Tenggat 3 minggu.",
+        "outputLabel": "Usulan tugas",
+        "task1": "Petakan alur pengguna dan kebutuhan",
+        "task2": "Desain layar pemesanan",
+        "task3": "Bangun API pendaftaran",
+        "task4": "Dasbor admin",
+        "confirm": "Simpan 4 tugas"
+      }
+    },
+    "stats": {
+      "title": "Lebih sedikit koordinasi, lebih banyak hasil",
+      "items": [
+        {
+          "value": "1",
+          "label": "ruang kerja untuk seluruh tim"
+        },
+        {
+          "value": "4",
+          "label": "tahap kanban, tanpa update hilang"
+        },
+        {
+          "value": "2",
+          "label": "bahasa, Indonesia dan Inggris"
+        },
+        {
+          "value": "0",
+          "label": "spreadsheet yang harus disamakan"
+        }
+      ]
+    },
+    "cta": {
+      "title": "Mulai proyek kelompok berikutnya di sini",
+      "subtitle": "Buat ruang kerja, undang tim, dan selesaikan rencana pertama malam ini.",
+      "primary": "Buat ruang kerja gratis",
+      "secondary": "Bandingkan paket"
+    }
+  },
+  "featuresPage": {
+    "meta": {
+      "title": "Fitur — TeamSync"
+    },
+    "hero": {
+      "eyebrow": "Fitur",
+      "title": "Semua yang tim mahasiswa butuhkan, tanpa yang tidak perlu",
+      "subtitle": "TeamSync menggantikan tumpukan chat, spreadsheet, dan file hilang dengan satu ruang kerja yang fokus."
+    },
+    "sections": [
+      {
+        "title": "Rencanakan proyek tanpa spreadsheet",
+        "description": "Beri setiap proyek pemilik, tenggat, dan status yang terlihat seluruh tim. Arsipkan yang selesai agar ruang kerja tetap rapi.",
+        "bullets": [
+          "Pemilik dan tenggat proyek",
+          "Pelacakan status dari rencana ke selesai",
+          "Arsipkan, bukan hapus"
+        ]
+      },
+      {
+        "title": "Tugas yang bergerak bersama pekerjaan",
+        "description": "Tugaskan, tentukan prioritas, dan diskusikan tugas di satu tempat. Papan kanban menyimpan setiap geseran, jadi papan selalu jadi acuan.",
+        "bullets": [
+          "Geser lepas antar empat tahap",
+          "Prioritas, tenggat, dan komentar",
+          "Filter pemilik, status, dan prioritas"
+        ]
+      },
+      {
+        "title": "Rapat diputuskan dalam hitungan menit",
+        "description": "Undang tim, kumpulkan ketersediaan, dan lihat bentrok sebelum jadi masalah. TeamSync merekomendasikan slot dengan bentrok paling sedikit.",
+        "bullets": [
+          "Pengumpulan ketersediaan",
+          "Deteksi bentrok",
+          "Waktu rapat tersimpan"
+        ]
+      },
+      {
+        "title": "Kalender yang sesuai kenyataan",
+        "description": "Tenggat dan rapat berbagi satu kalender dengan tampilan bulanan dan mingguan, jadi tidak ada yang bersembunyi di aplikasi lain.",
+        "bullets": [
+          "Tampilan bulanan dan mingguan",
+          "Tenggat tugas dan rapat",
+          "Detail acara sekali klik"
+        ]
+      },
+      {
+        "title": "Generator tugas AI, ditinjau olehmu",
+        "description": "Jelaskan tugas kuliah dan dapatkan rencana tugas terstruktur dengan prioritas dan estimasi. Kamu edit dan konfirmasi sebelum disimpan.",
+        "bullets": [
+          "JSON terstruktur divalidasi di server",
+          "Saran bisa diedit",
+          "Tidak tersimpan tanpa konfirmasi"
+        ]
+      },
+      {
+        "title": "Analitik yang dipahami tim",
+        "description": "Tingkat penyelesaian, tugas telat, dan beban per anggota, dihitung dari data nyata bukan perkiraan.",
+        "bullets": [
+          "Tingkat penyelesaian proyek",
+          "Pekerjaan telat dan mendatang",
+          "Beban per anggota"
+        ]
+      }
+    ],
+    "more": {
+      "title": "Termasuk juga",
+      "items": [
+        "Akses berbasis peran untuk owner, admin, dan member",
+        "Tautan undangan dengan token kedaluwarsa",
+        "Notifikasi dalam aplikasi untuk penugasan dan tenggat",
+        "Antarmuka Bahasa Indonesia dan Inggris",
+        "Row Level Security di setiap tabel ruang kerja",
+        "Tata letak responsif dari ponsel hingga desktop"
+      ]
+    }
+  },
+  "pricingPage": {
+    "meta": {
+      "title": "Harga — TeamSync"
+    },
+    "hero": {
+      "eyebrow": "Harga",
+      "title": "Gratis untuk proyek tim pertamamu",
+      "subtitle": "Mulai dengan Free, tingkatkan saat tim bertumbuh. Bisa berhenti kapan saja."
+    },
+    "billing": {
+      "monthly": "Bulanan",
+      "yearly": "Tahunan",
+      "save": "Hemat 20%",
+      "perMonth": "/bulan",
+      "billedYearly": "ditagih tahunan",
+      "freeForever": "gratis selamanya"
+    },
+    "tiers": {
+      "free": {
+        "name": "Free",
+        "tagline": "Untuk satu atau dua proyek kampus.",
+        "cta": "Mulai gratis",
+        "features": [
+          "Hingga 2 ruang kerja aktif",
+          "Hingga 5 anggota per ruang kerja",
+          "Proyek, tugas, dan papan kanban",
+          "Kalender dasar",
+          "Analitik dasar"
+        ]
+      },
+      "pro": {
+        "name": "Pro",
+        "tagline": "Untuk tim yang bekerja tiap semester.",
+        "badge": "Paling populer",
+        "cta": "Pilih Pro",
+        "features": [
+          "Ruang kerja aktif tanpa batas",
+          "Hingga 20 anggota per ruang kerja",
+          "Generator tugas AI",
+          "Analitik lanjutan",
+          "Dukungan email prioritas"
+        ]
+      },
+      "organization": {
+        "name": "Organization",
+        "tagline": "Untuk organisasi mahasiswa dan kepanitiaan.",
+        "cta": "Pilih Organization",
+        "features": [
+          "Semua di Pro",
+          "Dasbor organisasi",
+          "Pengelolaan banyak ruang kerja",
+          "Pelaporan lanjutan",
+          "Onboarding khusus"
+        ]
+      }
+    },
+    "note": "Pembayaran diproses di sisi server melalui Midtrans. Detail kartu tidak pernah menyentuh server TeamSync.",
+    "sandbox": "Penagihan masih dalam mode sandbox selama masa pilot. Peningkatan paket tidak dikenakan biaya.",
+    "comparison": {
+      "title": "Bandingkan paket",
+      "feature": "Fitur",
+      "rows": [
+        {
+          "label": "Ruang kerja aktif",
+          "free": "2",
+          "pro": "Tanpa batas",
+          "organization": "Tanpa batas"
+        },
+        {
+          "label": "Anggota per ruang kerja",
+          "free": "5",
+          "pro": "20",
+          "organization": "20+"
+        },
+        {
+          "label": "Kanban dan kalender",
+          "free": "Termasuk",
+          "pro": "Termasuk",
+          "organization": "Termasuk"
+        },
+        {
+          "label": "Generator tugas AI",
+          "free": "—",
+          "pro": "Termasuk",
+          "organization": "Termasuk"
+        },
+        {
+          "label": "Analitik lanjutan",
+          "free": "—",
+          "pro": "Termasuk",
+          "organization": "Termasuk"
+        },
+        {
+          "label": "Dasbor organisasi",
+          "free": "—",
+          "pro": "—",
+          "organization": "Termasuk"
+        }
+      ]
+    },
+    "faq": {
+      "title": "Pertanyaan penagihan",
+      "items": [
+        {
+          "q": "Apakah perlu kartu untuk mulai?",
+          "a": "Tidak. Ruang kerja gratis tidak pernah meminta detail pembayaran."
+        },
+        {
+          "q": "Apa yang terjadi saat ruang kerja mencapai batas?",
+          "a": "Semua datamu tetap ada. Anggota atau ruang kerja baru diblokir sampai kamu meningkatkan paket atau mengarsipkan ruang kerja lama."
+        },
+        {
+          "q": "Bisakah ganti paket nanti?",
+          "a": "Bisa. Perubahan paket berlaku dari siklus penagihan berikutnya dan dikonfirmasi di sisi server."
+        }
+      ]
+    }
+  },
+  "faqPage": {
+    "meta": {
+      "title": "FAQ — TeamSync"
+    },
+    "hero": {
+      "eyebrow": "FAQ",
+      "title": "Pertanyaan, dijawab",
+      "subtitle": "Semua soal akun, ruang kerja, AI, dan penagihan."
+    },
+    "contact": {
+      "title": "Masih bingung?",
+      "subtitle": "Kirim detailnya dan kami balas dalam satu hari kerja.",
+      "cta": "Hubungi dukungan"
+    },
+    "groups": [
+      {
+        "name": "Memulai",
+        "items": [
+          {
+            "q": "Apakah TeamSync gratis?",
+            "a": "Ya. Paket Free mencakup dua ruang kerja aktif dan lima anggota masing-masing, dengan proyek, tugas, kanban, kalender, dan analitik dasar."
+          },
+          {
+            "q": "Untuk siapa TeamSync?",
+            "a": "Mahasiswa, organisasi mahasiswa, kepanitiaan, dan tim proyek kecil yang butuh satu tempat untuk menjalankan pekerjaan."
+          },
+          {
+            "q": "Bisa dipakai dalam Bahasa Indonesia?",
+            "a": "Bisa. Ganti antara Bahasa Indonesia dan Inggris dari menu bahasa; pilihanmu disimpan untuk kunjungan berikutnya."
+          }
+        ]
+      },
+      {
+        "name": "Ruang kerja dan akses",
+        "items": [
+          {
+            "q": "Bagaimana peran bekerja?",
+            "a": "Owner mengatur penagihan dan penghapusan, admin mengelola anggota dan proyek, member mengerjakan tugas. Izin ditegakkan di database, bukan hanya di antarmuka."
+          },
+          {
+            "q": "Bagaimana mengundang tim?",
+            "a": "Buat undangan dari ruang kerja, bagikan tautannya, dan undangan kedaluwarsa otomatis. Hanya pengguna yang sudah masuk dengan tautan itu yang bisa bergabung."
+          },
+          {
+            "q": "Bisakah orang di luar ruang kerja melihat tugas saya?",
+            "a": "Tidak. Row Level Security membatasi setiap baris hanya untuk anggota ruang kerja tersebut."
+          }
+        ]
+      },
+      {
+        "name": "Fitur AI",
+        "items": [
+          {
+            "q": "Apakah AI menyimpan tugas otomatis?",
+            "a": "Tidak pernah. Tugas hasil AI tampil untuk ditinjau; kamu edit atau hapus lalu konfirmasi sendiri."
+          },
+          {
+            "q": "Bagaimana jika layanan AI tidak tersedia?",
+            "a": "Kamu mendapat pesan error jelas dan tombol coba lagi. Tidak ada yang ditulis ke proyek sampai respons valid dikonfirmasi."
+          }
+        ]
+      },
+      {
+        "name": "Penagihan",
+        "items": [
+          {
+            "q": "Metode pembayaran apa yang didukung?",
+            "a": "Midtrans menangani kanal pembayaran Indonesia seperti transfer bank, e-wallet, dan QRIS. Detail kartu tidak disimpan TeamSync."
+          },
+          {
+            "q": "Bagaimana peningkatan paket dikonfirmasi?",
+            "a": "Hanya lewat webhook terverifikasi di sisi server. Halaman sukses di browser tidak pernah dianggap bukti pembayaran."
+          }
+        ]
+      }
+    ]
+  },
+  "auth": {
+    "login": {
+      "title": "Selamat datang kembali",
+      "subtitle": "Masuk untuk melanjutkan pekerjaan timmu.",
+      "submit": "Masuk",
+      "noAccount": "Baru di TeamSync?",
+      "createAccount": "Buat akun",
+      "forgot": "Lupa kata sandi?",
+      "metaTitle": "Masuk — TeamSync"
+    },
+    "register": {
+      "title": "Buat ruang kerjamu",
+      "subtitle": "Gratis untuk hingga 5 anggota. Tanpa kartu.",
+      "submit": "Buat akun",
+      "hasAccount": "Sudah punya akun?",
+      "signIn": "Masuk",
+      "terms": "Dengan membuat akun, kamu menyetujui Ketentuan dan Kebijakan Privasi.",
+      "metaTitle": "Buat akun — TeamSync"
+    },
+    "forgot": {
+      "title": "Atur ulang kata sandi",
+      "subtitle": "Masukkan email yang kamu daftarkan dan kami kirim tautan atur ulang.",
+      "submit": "Kirim tautan",
+      "sent": "Jika email itu terdaftar, tautan atur ulang sedang dikirim.",
+      "back": "Kembali ke halaman masuk",
+      "metaTitle": "Atur ulang kata sandi — TeamSync"
+    },
+    "fields": {
+      "name": "Nama lengkap",
+      "namePlaceholder": "Ayu Pratama",
+      "email": "Email",
+      "emailPlaceholder": "kamu@kampus.ac.id",
+      "password": "Kata sandi",
+      "passwordPlaceholder": "Minimal 8 karakter",
+      "confirmPassword": "Konfirmasi kata sandi",
+      "showPassword": "Tampilkan kata sandi",
+      "hidePassword": "Sembunyikan kata sandi"
+    },
+    "aside": {
+      "quote": "Kami berhenti kehilangan tugas di grup chat. Semua ada di satu papan sekarang.",
+      "author": "Nadia, mahasiswa Sistem Informasi",
+      "points": [
+        "Satu ruang kerja per tim",
+        "Peran sesuai tanggung jawab nyata",
+        "Bahasa Indonesia dan Inggris"
+      ]
+    },
+    "configNotice": {
+      "title": "Autentikasi belum terhubung",
+      "body": "Kredensial Supabase belum ada. Tambahkan VITE_SUPABASE_URL dan VITE_SUPABASE_ANON_KEY ke apps/web/.env, lalu jalankan ulang dev server. Form tetap memvalidasi input, tetapi belum bisa membuat sesi."
+    }
+  },
+  "validation": {
+    "required": "Kolom ini wajib diisi.",
+    "email": "Masukkan alamat email yang valid.",
+    "passwordMin": "Kata sandi minimal 8 karakter.",
+    "passwordMatch": "Kata sandi tidak cocok.",
+    "nameMin": "Nama minimal 2 karakter."
+  },
+  "notFound": {
+    "title": "Halaman ini dipindah atau tidak pernah ada",
+    "subtitle": "Periksa alamatnya, atau kembali ke ruang kerja.",
+    "cta": "Kembali ke beranda"
+  }
+}
