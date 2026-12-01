@@ -5,9 +5,15 @@
   "packageManager": "pnpm@12.15.0",
   "scripts": {
     "dev": "pnpm --filter @teamsync/web dev",
+    "dev:api": "pnpm --filter @teamsync/api dev",
     "build": "pnpm --filter @teamsync/web build",
+    "build:api": "pnpm --filter @teamsync/api build",
     "typecheck": "pnpm -r typecheck",
     "lint": "pnpm -r lint",
-    "test": "pnpm -r test"
+    "test": "pnpm -r test",
+    "test:rls": "node supabase/tests/rls.test.mjs"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.1"
   }
 }

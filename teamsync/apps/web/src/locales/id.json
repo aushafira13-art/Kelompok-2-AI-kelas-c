@@ -477,7 +477,12 @@
       "hasAccount": "Sudah punya akun?",
       "signIn": "Masuk",
       "terms": "Dengan membuat akun, kamu menyetujui Ketentuan dan Kebijakan Privasi.",
-      "metaTitle": "Buat akun — TeamSync"
+      "metaTitle": "Buat akun — TeamSync",
+      "checkEmail": {
+        "title": "Cek kotak masuk Anda",
+        "body": "Kami mengirim tautan konfirmasi ke {{email}}. Buka tautannya, lalu masuk.",
+        "back": "Kembali ke halaman masuk"
+      }
     },
     "forgot": {
       "title": "Atur ulang kata sandi",
@@ -510,6 +515,22 @@
     "configNotice": {
       "title": "Autentikasi belum terhubung",
       "body": "Kredensial Supabase belum ada. Tambahkan VITE_SUPABASE_URL dan VITE_SUPABASE_ANON_KEY ke apps/web/.env, lalu jalankan ulang dev server. Form tetap memvalidasi input, tetapi belum bisa membuat sesi."
+    },
+    "errors": {
+      "invalidCredentials": "Email atau kata sandi salah.",
+      "emailInUse": "Akun dengan email tersebut sudah ada.",
+      "weakPassword": "Gunakan kata sandi minimal 8 karakter.",
+      "emailNotConfirmed": "Konfirmasi email Anda sebelum masuk.",
+      "generic": "Terjadi kesalahan. Silakan coba lagi.",
+      "network": "Tidak dapat menghubungi server autentikasi. Periksa koneksi Anda."
+    },
+    "reset": {
+      "title": "Pilih kata sandi baru",
+      "subtitle": "Atur kata sandi baru untuk akun TeamSync Anda.",
+      "submit": "Perbarui kata sandi",
+      "success": "Kata sandi diperbarui. Anda bisa masuk sekarang.",
+      "invalidLink": "Tautan reset tidak valid atau sudah kedaluwarsa. Minta tautan baru.",
+      "metaTitle": "Kata sandi baru — TeamSync"
     }
   },
   "validation": {
@@ -523,5 +544,74 @@
     "title": "Halaman ini dipindah atau tidak pernah ada",
     "subtitle": "Periksa alamatnya, atau kembali ke ruang kerja.",
     "cta": "Kembali ke beranda"
+  },
+  "app": {
+    "nav": {
+      "dashboard": "Ringkasan",
+      "projects": "Proyek",
+      "calendar": "Kalender",
+      "members": "Anggota",
+      "settings": "Pengaturan"
+    },
+    "shell": {
+      "signOut": "Keluar",
+      "signedInAs": "Masuk sebagai",
+      "openMenu": "Buka menu",
+      "closeMenu": "Tutup menu",
+      "backToWorkspaces": "Semua ruang kerja"
+    },
+    "workspaces": {
+      "title": "Ruang kerja Anda",
+      "subtitle": "Satu ruang untuk setiap tim, proyek, atau kelas.",
+      "create": "Buat ruang kerja",
+      "name": "Nama ruang kerja",
+      "namePlaceholder": "Tim Riset UX",
+      "description": "Deskripsi (opsional)",
+      "descriptionPlaceholder": "Apa yang sedang dikerjakan tim ini?",
+      "empty": {
+        "title": "Belum ada ruang kerja",
+        "body": "Buat ruang kerja pertama untuk mulai merencanakan bersama tim."
+      },
+      "open": "Buka",
+      "memberCount": "{{count}} anggota"
+    },
+    "overview": {
+      "title": "Ringkasan",
+      "subtitle": "Semua yang tim Anda butuhkan hari ini.",
+      "metrics": {
+        "projects": "Proyek",
+        "tasks": "Tugas",
+        "completed": "Selesai",
+        "overdue": "Terlewat",
+        "members": "Anggota",
+        "meetings": "Rapat mendatang"
+      },
+      "members": {
+        "title": "Anggota",
+        "empty": "Belum ada anggota."
+      },
+      "invite": {
+        "title": "Undang rekan tim",
+        "email": "Email",
+        "role": "Peran",
+        "submit": "Kirim undangan",
+        "success": "Undangan dibuat. Bagikan tautan ini:",
+        "empty": "Belum ada undangan tertunda."
+      }
+    },
+    "roles": {
+      "owner": "Pemilik",
+      "admin": "Admin",
+      "member": "Anggota"
+    },
+    "actions": {
+      "retry": "Coba lagi",
+      "loading": "Memuat…",
+      "copy": "Salin tautan",
+      "copied": "Tersalin"
+    },
+    "errors": {
+      "loadFailed": "Tidak dapat memuat ruang kerja ini."
+    }
   }
 }

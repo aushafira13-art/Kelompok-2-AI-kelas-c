@@ -1,0 +1,12 @@
+name = "teamsync-api"
+main = "src/index.ts"
+compatibility_date = "2026-02-01"
+
+# Non-secret configuration only. Real keys go in via `wrangler secret put`
+# (production) or apps/api/.dev.vars (local, gitignored).
+[vars]
+ENVIRONMENT = "development"
+APP_ORIGIN = "http://127.0.0.1:5173"
+
+[observability]
+enabled = true

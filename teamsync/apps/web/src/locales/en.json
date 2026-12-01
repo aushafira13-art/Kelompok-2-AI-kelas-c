@@ -477,7 +477,12 @@
       "hasAccount": "Already have an account?",
       "signIn": "Sign in",
       "terms": "By creating an account you agree to the Terms and Privacy Policy.",
-      "metaTitle": "Create account — TeamSync"
+      "metaTitle": "Create account — TeamSync",
+      "checkEmail": {
+        "title": "Check your inbox",
+        "body": "We sent a confirmation link to {{email}}. Open it, then sign in.",
+        "back": "Back to sign in"
+      }
     },
     "forgot": {
       "title": "Reset your password",
@@ -510,6 +515,22 @@
     "configNotice": {
       "title": "Authentication is not connected yet",
       "body": "Supabase credentials are missing. Add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY to apps/web/.env, then restart the dev server. Forms validate locally but cannot create sessions until then."
+    },
+    "errors": {
+      "invalidCredentials": "Email or password is incorrect.",
+      "emailInUse": "An account with that email already exists.",
+      "weakPassword": "Choose a password with at least 8 characters.",
+      "emailNotConfirmed": "Confirm your email before signing in.",
+      "generic": "Something went wrong. Please try again.",
+      "network": "Cannot reach the authentication server. Check your connection."
+    },
+    "reset": {
+      "title": "Choose a new password",
+      "subtitle": "Set a new password for your TeamSync account.",
+      "submit": "Update password",
+      "success": "Password updated. You can sign in now.",
+      "invalidLink": "This reset link is invalid or has expired. Request a new one.",
+      "metaTitle": "New password — TeamSync"
     }
   },
   "validation": {
@@ -523,5 +544,74 @@
     "title": "This page moved or never existed",
     "subtitle": "Check the address, or head back to the workspace.",
     "cta": "Back to home"
+  },
+  "app": {
+    "nav": {
+      "dashboard": "Overview",
+      "projects": "Projects",
+      "calendar": "Calendar",
+      "members": "Members",
+      "settings": "Settings"
+    },
+    "shell": {
+      "signOut": "Sign out",
+      "signedInAs": "Signed in as",
+      "openMenu": "Open menu",
+      "closeMenu": "Close menu",
+      "backToWorkspaces": "All workspaces"
+    },
+    "workspaces": {
+      "title": "Your workspaces",
+      "subtitle": "One space per team, project, or class.",
+      "create": "Create workspace",
+      "name": "Workspace name",
+      "namePlaceholder": "Tim Riset UX",
+      "description": "Description (optional)",
+      "descriptionPlaceholder": "What is this team working on?",
+      "empty": {
+        "title": "No workspaces yet",
+        "body": "Create your first workspace to start planning with your team."
+      },
+      "open": "Open",
+      "memberCount": "{{count}} members"
+    },
+    "overview": {
+      "title": "Overview",
+      "subtitle": "Everything your team needs today.",
+      "metrics": {
+        "projects": "Projects",
+        "tasks": "Tasks",
+        "completed": "Completed",
+        "overdue": "Overdue",
+        "members": "Members",
+        "meetings": "Upcoming meetings"
+      },
+      "members": {
+        "title": "Members",
+        "empty": "No members yet."
+      },
+      "invite": {
+        "title": "Invite a teammate",
+        "email": "Email",
+        "role": "Role",
+        "submit": "Send invitation",
+        "success": "Invitation created. Share this link:",
+        "empty": "No pending invitations."
+      }
+    },
+    "roles": {
+      "owner": "Owner",
+      "admin": "Admin",
+      "member": "Member"
+    },
+    "actions": {
+      "retry": "Try again",
+      "loading": "Loading…",
+      "copy": "Copy link",
+      "copied": "Copied"
+    },
+    "errors": {
+      "loadFailed": "Could not load this workspace."
+    }
   }
 }

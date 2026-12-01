@@ -1,0 +1,14 @@
+# Local development secrets for `wrangler dev`.
+# Copy to `.dev.vars` (git-ignored) and fill in real values. Placeholders only here.
+ENVIRONMENT=development
+APP_ORIGIN=http://127.0.0.1:5173
+SUPABASE_URL=
+SUPABASE_ANON_KEY=
+# Supabase service role key: SERVER ONLY. Never expose to the browser.
+SUPABASE_SERVICE_ROLE_KEY=
+AI_PROVIDER=openai
+AI_API_KEY=
+AI_MODEL=
+MIDTRANS_SERVER_KEY=
+MIDTRANS_CLIENT_KEY=
+MIDTRANS_IS_PRODUCTION=false

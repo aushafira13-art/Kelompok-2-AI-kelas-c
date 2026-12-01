@@ -1,20 +1,22 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ArrowLeft, Loader2 } from "lucide-react";
-import { toast } from "sonner";
 import { AuthLayout } from "@/components/layout/AuthLayout";
 import { PageMeta } from "@/components/shared/PageMeta";
 import { ConfigNotice } from "@/components/shared/ConfigNotice";
 import { Button } from "@/components/ui/button";
 import { FieldError, Input, Label } from "@/components/ui/input";
 import { createForgotPasswordSchema, type ForgotPasswordValues } from "@/lib/validation";
-import { isSupabaseConfigured } from "@/lib/env";
+import { useAuth } from "@/features/auth/auth-context";
 
 export function ForgotPasswordPage() {
   const { t } = useTranslation();
+  const [sent, setSent] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
+  const { resetPassword } = useAuth();
   const schema = useMemo(() => createForgotPasswordSchema(t), [t]);
 
   const {
@@ -26,12 +28,14 @@ export function ForgotPasswordPage() {
     defaultValues: { email: "" },
   });
 
-  const onSubmit = async (_values: ForgotPasswordValues) => {
-    if (!isSupabaseConfigured) {
-      toast.error(t("auth.configNotice.title"));
+  const onSubmit = async (values: ForgotPasswordValues) => {
+    setFormError(null);
+    const { error } = await resetPassword(values.email);
+    if (error) {
+      setFormError(error);
       return;
     }
-    toast.error(t("auth.configNotice.title"));
+    setSent(true);
   };
 
   return (
@@ -48,6 +52,11 @@ export function ForgotPasswordPage() {
       }
     >
       <ConfigNotice />
+      {sent ? (
+        <div className="rounded-3xl border border-mint bg-mint-soft p-6 text-sm leading-relaxed text-ink-soft">
+          {t("auth.forgot.sent")}
+        </div>
+      ) : (
       <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-4">
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="email">{t("auth.fields.email")}</Label>
@@ -62,11 +71,18 @@ export function ForgotPasswordPage() {
           />
           <FieldError id="email-error" message={errors.email?.message} />
         </div>
+        {formError ? (
+          <p role="alert" className="rounded-2xl bg-rose-50 px-4 py-3 text-sm font-medium text-rose-700">
+            {formError}
+          </p>
+        ) : null}
+
         <Button type="submit" size="lg" className="mt-2 w-full" disabled={isSubmitting}>
           {isSubmitting ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : null}
           {t("auth.forgot.submit")}
         </Button>
       </form>
+      )}
       </AuthLayout>
     </>
   );

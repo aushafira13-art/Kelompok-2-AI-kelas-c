@@ -1,21 +1,24 @@
 import { useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Eye, EyeOff, Loader2 } from "lucide-react";
-import { toast } from "sonner";
 import { AuthLayout } from "@/components/layout/AuthLayout";
 import { PageMeta } from "@/components/shared/PageMeta";
 import { ConfigNotice } from "@/components/shared/ConfigNotice";
 import { Button } from "@/components/ui/button";
 import { FieldError, Input, Label } from "@/components/ui/input";
 import { createLoginSchema, type LoginValues } from "@/lib/validation";
-import { isSupabaseConfigured } from "@/lib/env";
+import { useAuth } from "@/features/auth/auth-context";
 
 export function LoginPage() {
   const { t } = useTranslation();
   const [showPassword, setShowPassword] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
+  const { signIn } = useAuth();
+  const navigate = useNavigate();
+  const location = useLocation();
   const schema = useMemo(() => createLoginSchema(t), [t]);
 
   const {
@@ -27,12 +30,15 @@ export function LoginPage() {
     defaultValues: { email: "", password: "" },
   });
 
-  const onSubmit = async (_values: LoginValues) => {
-    if (!isSupabaseConfigured) {
-      toast.error(t("auth.configNotice.title"));
+  const onSubmit = async (values: LoginValues) => {
+    setFormError(null);
+    const { error } = await signIn(values.email, values.password);
+    if (error) {
+      setFormError(error);
       return;
     }
-    toast.error(t("auth.configNotice.title"));
+    const from = (location.state as { from?: string } | null)?.from;
+    navigate(from && from.startsWith("/app") ? from : "/app", { replace: true });
   };
 
   return (
@@ -95,6 +101,12 @@ export function LoginPage() {
           </div>
           <FieldError id="password-error" message={errors.password?.message} />
         </div>
+
+        {formError ? (
+          <p role="alert" className="rounded-2xl bg-rose-50 px-4 py-3 text-sm font-medium text-rose-700">
+            {formError}
+          </p>
+        ) : null}
 
         <Button type="submit" size="lg" className="mt-2 w-full" disabled={isSubmitting}>
           {isSubmitting ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : null}
