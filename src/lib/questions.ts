@@ -7,6 +7,7 @@ export type Question = {
   b: number;
   topic: string;
   explanation: string;
+  passage?: string;
 };
 
 export const questions: Question[] = [
