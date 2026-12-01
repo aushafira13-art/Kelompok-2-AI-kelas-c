@@ -73,6 +73,19 @@ export default function Placement() {
         date: new Date().toISOString(),
       };
       localStorage.setItem('stoefl_result', JSON.stringify(result));
+
+      // --- simpan riwayat ---
+      const tarih = new Date().toISOString();
+      const historyEntry = {
+        tanggal: tarih,
+        min: score.min,
+        max: score.max,
+        jumlahSoal: TOTAL,
+      };
+      const history = JSON.parse(localStorage.getItem('stoefl_history') || '[]');
+      history.push(historyEntry);
+      localStorage.setItem('stoefl_history', JSON.stringify(history));
+
       window.location.href = '/hasil';
       return;
     }

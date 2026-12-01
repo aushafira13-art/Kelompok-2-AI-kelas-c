@@ -54,6 +54,12 @@ export default function Home() {
               Coba Placement Test Gratis
             </a>
             <a
+              href="/dashboard"
+              className="inline-flex items-center justify-center rounded-xl border border-slate-300 bg-white px-6 py-3 text-base font-semibold text-slate-700 transition hover:bg-slate-50"
+            >
+              Lihat Dashboard
+            </a>
+            <a
               href="#cara"
               className="inline-flex items-center justify-center rounded-xl border border-slate-300 bg-white px-6 py-3 text-base font-semibold text-slate-700 transition hover:bg-slate-50"
             >
