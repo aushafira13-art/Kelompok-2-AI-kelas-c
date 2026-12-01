@@ -73,7 +73,31 @@ export default function Home() {
       </section>
 
       {/* Steps */}
-      <section className="py-12 sm:py-16" id="cara">
+      {/* Masalah */}
+<section className="py-12 sm:py-16 bg-white">
+  <div className="mx-auto max-w-5xl px-6">
+    <div className="grid gap-6 md:grid-cols-2">
+      <div>
+        <h2 className="text-2xl font-bold sm:text-3xl">Masalah yang sering kamu alami</h2>
+        <ul className="mt-4 space-y-3 text-slate-600">
+          <li className="flex items-center gap-2"><span>•</span> Tes TOEFL mahal dan memakan waktu</li>
+          <li className="flex items-center gap-2"><span>•</span> Takut gagal sebelum melihat skor sebenarnya</li>
+          <li className="flex items-center gap-2"><span>•</span> Tidak tahu di mana lemah</li>
+        </ul>
+      </div>
+      <div>
+        <h2 className="text-2xl font-bold sm:text-3xl">Solusi STOEFL</h2>
+        <ul className="mt-4 space-y-3 text-slate-600">
+          <li className="flex items-center gap-2"><span>•</span> Tes adaptif yang menyesuaikan kesulitan</li>
+          <li className="flex items-center gap-2"><span>•</span> Estimasi skor + peta kelemahan</li>
+          <li className="flex items-center gap-2"><span>•</span> Target tracker</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section className="py-12 sm:py-16" id="cara">
         <div className="mx-auto max-w-5xl px-6">
           <p className="text-sm font-semibold text-indigo-600 uppercase tracking-wider">
             Cara kerja
@@ -117,6 +141,80 @@ export default function Home() {
         </div>
       </section>
 
+      {/* Fitur */}
+      <section className="py-12 sm:py-16">
+        <div className="mx-auto max-w-5xl px-6">
+          <p className="text-sm font-semibold text-indigo-600 uppercase tracking-wider">
+            Fitur yang akan kamu dapatkan
+          </p>
+          <h2 className="mt-2 text-2xl font-bold sm:text-3xl">Fitur unggulan</h2>
+          <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {[
+              { name: "Placement adaptif", desc: "Soal menyesuaikan dengan kemampuanmu secara real-time." },
+              { name: "Latihan harian", desc: "Bimbingan konsisten agar kamu terus berlatih setiap hari." },
+              { name: "Prediksi skor", desc: "Estimasi skor dalam rentang 310–677, real-time." },
+              { name: "Peta kelemahan", desc: "Visualisasi topik mana yang perlu kamu perkuat." },
+              { name: "Target tracker", desc: "Lacak progres kamu terhadap target skor yang kamu setel." },
+              { name: "Riwayat & analisis", desc: "Simpan setiap hasil dan lihat perkembangan jangka panjang." },
+            ].map((f) => (
+              <div key={f.name} className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition hover:shadow-md">
+                <h3 className="text-lg font-semibold">{f.name}</h3>
+                <p className="mt-2 text-sm text-slate-600">{f.desc}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Pricing */}
+      <section className="py-12 sm:py-16 bg-slate-100">
+        <div className="mx-auto max-w-5xl px-6">
+          <p className="text-sm font-semibold text-indigo-600 uppercase tracking-wider">
+            Pricing
+          </p>
+          <h2 className="mt-2 text-2xl font-bold sm:text-3xl">
+            Pilih paket yang sesuai
+          </h2>
+          <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {[
+              { name: "Gratis", price: "Rp0", desc: "Unlimited placement test, estimasi skor, peta kelemahan." },
+              { name: "Pro", price: "Rp39.000/bulan", desc: "Latihan harian, prediksi skor, target tracker." },
+              { name: "Sprint", price: "Rp69.000", desc: "Intensive 30-day program, prediksi resmi, prioritas dukungan." },
+            ].map((p) => (
+              <div key={p.name} className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition hover:shadow-md">
+                <span className="inline-block rounded-full bg-indigo-100 px-3 py-1 text-xs font-medium text-indigo-700">mode demo</span>
+                <h3 className="mt-3 text-xl font-bold">{p.name}</h3>
+                <p className="mt-2 text-2xl font-bold text-indigo-600">{p.price}</p>
+                <p className="mt-2 text-xs text-slate-500">Institusi: Hubungi kami</p>
+                <p className="mt-2 text-sm text-slate-600">{p.desc}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* FAQ */}
+      <section className="py-12 sm:py-16">
+        <div className="mx-auto max-w-3xl px-6">
+          <p className="text-sm font-semibold text-indigo-600 uppercase tracking-wider">FAQ</p>
+          <h2 className="mt-2 text-2xl font-bold sm:text-3xl">Tanya Jawab</h2>
+          <div className="mt-6 space-y-4 text-sm text-slate-600">
+            {[
+              { q: "Apakah ini tes TOEFL resmi?", a: "Tidak, ini estimasi adaptif, bukan tes resmi." },
+              { q: "Berapa lama waktunya?", a: "Sekitar 10–15 menit." },
+              { q: "Apakah saya harus login?", a: "Tidak, cukup kerjakan dan lihat hasil." },
+              { q: "Apakah bisa dipakai di HP?", a: "Ya, situs ini responsif." },
+              { q: "Bagaimana cara meningkatkan skor?", a: "Kerjakan latihan harian, fokus pada topik lemah, dan setel target." },
+            ].map((faq) => (
+              <div key={faq.q} className="rounded-xl border border-slate-200 p-4">
+                <h3 className="font-semibold">{faq.q}</h3>
+                <p className="mt-1 text-slate-600">{faq.a}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* CTA */}
       <section className="py-12 sm:py-20 bg-indigo-600">
         <div className="mx-auto max-w-3xl px-6 text-center">
@@ -138,8 +236,8 @@ export default function Home() {
 
       {/* Footer */}
       <footer className="border-t border-slate-200 py-6 text-center text-sm text-slate-500">
-        STOEFL — prototype adaptif untuk persiapan TOEFL ITP. Skor yang ditampilkan
-        adalah estimasi, bukan nilai resmi.
+        STOEFL — prototype adaptif untuk persiapan TOEFL ITP. Ini estimasi, bukan
+        jaminan hasil tes resmi.
       </footer>
     </div>
   );
