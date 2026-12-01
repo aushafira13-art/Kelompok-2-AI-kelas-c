@@ -1,3 +1,4 @@
+import { questions } from '../src/lib/questions';
 import Head from 'next/head';
 import { useEffect, useState } from 'react';
 import {
