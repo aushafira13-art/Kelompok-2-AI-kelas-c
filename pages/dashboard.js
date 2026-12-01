@@ -163,14 +163,15 @@ export default function Dashboard() {
               <span className="text-sm text-slate-500">(theta {theta.toFixed(2)})</span>
             </div>
             <div className="text-sm text-slate-600">
-              Selisih ke target:{' '}
-              <span
-                className={`font-semibold ${
-                  diff <= 15 ? 'text-red-600' : 'text-emerald-600'
-                }`}
-              >
-                {diff <= 15 ? '🟡' : '🟢'} {Math.abs(diff)}
-              </span>
+              {scoreRange.min >= target ? (
+                <span className="font-semibold text-emerald-600">
+                  Sudah di atas target (+{scoreRange.min - target})
+                </span>
+              ) : (
+                <span className="font-semibold text-red-600">
+                  Kurang {target - scoreRange.min} poin dari target
+                </span>
+              )}
             </div>
           </div>
         )}
@@ -262,8 +263,9 @@ export default function Dashboard() {
                       dataKey="topic"
                       tick={{ fontSize: 11 }}
                       interval={0}
-                      angle={-45}
+                      angle={-35}
                       textAnchor="end"
+                      height={70}
                     />
                     <YAxis tick={{ fontSize: 12 }} />
                     <Tooltip

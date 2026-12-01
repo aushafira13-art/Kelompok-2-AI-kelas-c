@@ -82,9 +82,13 @@ export default function Placement() {
         max: score.max,
         jumlahSoal: TOTAL,
       };
-      const history = JSON.parse(localStorage.getItem('stoefl_history') || '[]');
-      history.push(historyEntry);
-      localStorage.setItem('stoefl_history', JSON.stringify(history));
+      try {
+        const history = JSON.parse(localStorage.getItem('stoefl_history') || '[]');
+        history.push(historyEntry);
+        localStorage.setItem('stoefl_history', JSON.stringify(history));
+      } catch (e) {
+        // simpan riwayat gagal, abaikan
+      }
 
       window.location.href = '/hasil';
       return;
