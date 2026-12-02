@@ -17,6 +17,7 @@ export default function Dashboard() {
   const [result, setResult] = useState(null);
   const [history, setHistory] = useState([]);
   const [target, setTarget] = useState(450);
+  const [streak, setStreak] = useState(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -46,6 +47,14 @@ export default function Dashboard() {
       }
     } else {
       localStorage.setItem('stoefl_target', '450');
+    }
+    const rawStreak = localStorage.getItem('stoefl_streak');
+    if (rawStreak) {
+      try {
+        setStreak(JSON.parse(rawStreak));
+      } catch (e) {
+        setStreak(null);
+      }
     }
     setLoading(false);
   }, []);
@@ -90,6 +99,12 @@ export default function Dashboard() {
 
   // Total soal yang pernah dijawab
   const totalSoalDone = allHistory.reduce((sum, h) => sum + (h.jumlahSoal || 0), 0);
+
+  // Streak
+  const streakCount = streak ? streak.streak || 0 : 0;
+  const pemula = totalSoalDone >= 18;
+  const konsisten = streakCount >= 3;
+  const siapTempur = totalSoalDone >= 60;
 
   // Siap ikut tes resmi: batas bawah >= target + 15 && totalSoalDone >= 60
   const canTakeOfficial = scoreRange.min >= target + 15 && totalSoalDone >= 60;
@@ -200,6 +215,25 @@ export default function Dashboard() {
           </p>
         </div>
 
+        {/* Streak & Badges */}
+        <div className="mt-6 flex flex-col gap-4">
+          <div className="flex items-center gap-3">
+            <span className="text-2xl">🔥</span>
+            <span className="text-xl font-bold">Streak</span>
+            <span className="text-xl font-bold text-indigo-600">{streakCount} hari</span>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <span className={`rounded-full px-3 py-1 text-xs font-semibold ${pemula ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-500'}`}>
+              Pemula
+            </span>
+            <span className={`rounded-full px-3 py-1 text-xs font-semibold ${konsisten ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-500'}`}>
+              Konsisten
+            </span>
+            <span className={`rounded-full px-3 py-1 text-xs font-semibold ${siapTempur ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-500'}`}>
+              Siap Tempur
+            </span>
+          </div>
+        </div>
         <div className="mt-6 flex flex-col gap-6">
           {/* Grafik progres */}
           <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">

@@ -90,6 +90,47 @@ export default function Placement() {
         // simpan riwayat gagal, abaikan
       }
 
+      // --- simpan streak ---
+      try {
+        const today = new Date();
+        const yesterday = new Date(today);
+        yesterday.setDate(yesterday.getDate() - 1);
+
+        const formatDate = (d) => {
+          const year = d.getFullYear();
+          const month = String(d.getMonth() + 1).padStart(2, '0');
+          const day = String(d.getDate()).padStart(2, '0');
+          return `${year}-${month}-${day}`;
+        };
+
+        const todayStr = formatDate(today);
+        const yesterdayStr = formatDate(yesterday);
+
+        let streakData = { terakhir: todayStr, streak: 1 };
+        try {
+          const raw = localStorage.getItem('stoefl_streak');
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && parsed.terakhir) {
+              const prevStreak = parsed.streak || 0;
+              if (parsed.terakhir === yesterdayStr) {
+                streakData.streak = prevStreak + 1;
+              } else if (parsed.terakhir === todayStr) {
+                streakData.streak = prevStreak;
+              } else {
+                streakData.streak = 1;
+              }
+              streakData.terakhir = todayStr;
+            }
+          }
+        } catch (e) {
+          // ignore
+        }
+        localStorage.setItem('stoefl_streak', JSON.stringify(streakData));
+      } catch (e) {
+        // simpan streak gagal, abaikan
+      }
+
       window.location.href = '/hasil';
       return;
     }
