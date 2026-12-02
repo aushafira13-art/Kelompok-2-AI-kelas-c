@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { FieldError, Input, Label } from "@/components/ui/input";
 import { createLoginSchema, type LoginValues } from "@/lib/validation";
 import { useAuth } from "@/features/auth/auth-context";
+import { EARLY_ACCESS_FORM_URL } from "@/lib/links";
 
 export function LoginPage() {
   const { t } = useTranslation();
@@ -50,9 +51,14 @@ export function LoginPage() {
       footer={
         <>
           {t("auth.login.noAccount")}{" "}
-          <Link to="/register" className="font-semibold text-primary-600 hover:underline">
+          <a
+            href={EARLY_ACCESS_FORM_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-semibold text-primary-600 hover:underline"
+          >
             {t("auth.login.createAccount")}
-          </Link>
+          </a>
         </>
       }
     >

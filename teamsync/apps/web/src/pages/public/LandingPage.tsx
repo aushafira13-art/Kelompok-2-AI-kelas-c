@@ -15,6 +15,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { SectionHeading } from "@/components/shared/SectionHeading";
 import { PageMeta } from "@/components/shared/PageMeta";
+import { EARLY_ACCESS_FORM_URL } from "@/lib/links";
 
 const FEATURE_ICONS = [FolderKanban, ListChecks, CalendarClock, CalendarDays, Sparkles, BarChart3];
 
@@ -152,12 +153,12 @@ export function LandingPage() {
               {t("landing.hero.subtitle")}
             </p>
             <div className="flex flex-col gap-3 sm:flex-row">
-              <Link to="/register">
+              <a href={EARLY_ACCESS_FORM_URL} target="_blank" rel="noopener noreferrer">
                 <Button size="lg" className="w-full sm:w-auto">
                   {t("landing.hero.ctaPrimary")}
                   <ArrowRight className="size-4" aria-hidden="true" />
                 </Button>
-              </Link>
+              </a>
               <Link to="/features">
                 <Button size="lg" variant="outline" className="w-full sm:w-auto">
                   {t("landing.hero.ctaSecondary")}
@@ -282,12 +283,12 @@ export function LandingPage() {
               ))}
             </ol>
             <div className="mt-8">
-              <Link to="/register">
+              <a href={EARLY_ACCESS_FORM_URL} target="_blank" rel="noopener noreferrer">
                 <Button>
                   <Sparkles className="size-4" aria-hidden="true" />
                   {t("landing.ai.cta")}
                 </Button>
-              </Link>
+              </a>
             </div>
           </div>
 
@@ -354,11 +355,11 @@ export function LandingPage() {
               {t("landing.cta.subtitle")}
             </p>
             <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
-              <Link to="/register">
+              <a href={EARLY_ACCESS_FORM_URL} target="_blank" rel="noopener noreferrer">
                 <Button size="lg" className="w-full sm:w-auto">
                   {t("landing.cta.primary")}
                 </Button>
-              </Link>
+              </a>
               <Link to="/pricing">
                 <Button size="lg" variant="outline" className="w-full bg-white/70 sm:w-auto">
                   {t("landing.cta.secondary")}

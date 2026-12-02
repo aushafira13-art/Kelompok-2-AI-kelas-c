@@ -5,6 +5,7 @@ import { PageMeta } from "@/components/shared/PageMeta";
 import { SectionHeading } from "@/components/shared/SectionHeading";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { EARLY_ACCESS_FORM_URL } from "@/lib/links";
 
 const ICONS = [FolderKanban, ListChecks, CalendarClock, CalendarDays, Sparkles, BarChart3];
 
@@ -233,12 +234,12 @@ export function FeaturesPage() {
             ))}
           </ul>
           <div className="mt-10 flex flex-col justify-center gap-3 sm:flex-row">
-            <Link to="/register">
+            <a href={EARLY_ACCESS_FORM_URL} target="_blank" rel="noopener noreferrer">
               <Button size="lg" className="w-full sm:w-auto">
                 {t("common.actions.startFree")}
                 <ArrowRight className="size-4" aria-hidden="true" />
               </Button>
-            </Link>
+            </a>
             <Link to="/pricing">
               <Button size="lg" variant="outline" className="w-full sm:w-auto">
                 {t("common.nav.pricing")}

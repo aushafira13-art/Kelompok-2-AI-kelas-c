@@ -6,6 +6,7 @@ import { Logo } from "@/components/shared/Logo";
 import { LanguageSwitcher } from "@/components/shared/LanguageSwitcher";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { EARLY_ACCESS_FORM_URL } from "@/lib/links";
 
 const LINKS = [
   { to: "/features", key: "common.nav.features" },
@@ -47,9 +48,9 @@ export function SiteHeader() {
               {t("common.nav.signIn")}
             </Button>
           </Link>
-          <Link to="/register">
+          <a href={EARLY_ACCESS_FORM_URL} target="_blank" rel="noopener noreferrer">
             <Button size="sm">{t("common.nav.getStarted")}</Button>
-          </Link>
+          </a>
         </div>
 
         <button
@@ -88,9 +89,15 @@ export function SiteHeader() {
                 {t("common.nav.signIn")}
               </Link>
             </div>
-            <Link to="/register" onClick={closeMenu} className="mt-2">
+            <a
+              href={EARLY_ACCESS_FORM_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={closeMenu}
+              className="mt-2"
+            >
               <Button className="w-full">{t("common.nav.getStarted")}</Button>
-            </Link>
+            </a>
           </div>
         </div>
       ) : null}

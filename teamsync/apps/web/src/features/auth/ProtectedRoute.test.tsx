@@ -6,6 +6,13 @@ import type { AuthContextValue } from "./auth-context";
 
 const useAuthMock = vi.fn<() => Partial<AuthContextValue>>();
 
+// The real module reads VITE_* values from a local .env; pin the flag so this
+// test keeps checking the unconfigured branch on any machine.
+vi.mock("@/lib/env", () => ({
+  isSupabaseConfigured: false,
+  env: { supabaseUrl: "", supabaseAnonKey: "", apiBaseUrl: "" },
+}));
+
 vi.mock("./auth-context", async (importOriginal) => {
   const actual = await importOriginal<typeof import("./auth-context")>();
   return { ...actual, useAuth: () => useAuthMock() };

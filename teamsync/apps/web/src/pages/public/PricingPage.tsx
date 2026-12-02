@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Check, Info, Sparkles } from "lucide-react";
 import { PageMeta } from "@/components/shared/PageMeta";
@@ -7,6 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { AccordionItem } from "@/components/shared/Accordion";
 import { cn } from "@/lib/utils";
+import { EARLY_ACCESS_FORM_URL } from "@/lib/links";
 
 type Billing = "monthly" | "yearly";
 type TierId = "free" | "pro" | "organization";
@@ -117,11 +117,16 @@ export function PricingPage() {
                   <p className="mt-1 min-h-5 text-xs text-ink-muted">
                     {price > 0 && billing === "yearly" ? t("pricingPage.billing.billedYearly") : ""}
                   </p>
-                  <Link to="/register" className="mt-6">
+                  <a
+                    href={EARLY_ACCESS_FORM_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-6"
+                  >
                     <Button variant={highlighted ? "primary" : "outline"} className="w-full">
                       {t(`pricingPage.tiers.${tier}.cta`)}
                     </Button>
-                  </Link>
+                  </a>
                   <ul className="mt-6 flex flex-col gap-2.5">
                     {(t(`pricingPage.tiers.${tier}.features`, { returnObjects: true }) as string[]).map(
                       (feature) => (

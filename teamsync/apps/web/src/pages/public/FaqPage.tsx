@@ -1,10 +1,10 @@
-import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { MessageCircle } from "lucide-react";
 import { PageMeta } from "@/components/shared/PageMeta";
 import { AccordionItem } from "@/components/shared/Accordion";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { EARLY_ACCESS_FORM_URL } from "@/lib/links";
 
 export function FaqPage() {
   const { t } = useTranslation();
@@ -71,9 +71,14 @@ export function FaqPage() {
               </span>
               <h2 className="mt-4 text-xl font-extrabold">{t("faqPage.contact.title")}</h2>
               <p className="mt-2 text-sm leading-relaxed text-ink-soft">{t("faqPage.contact.subtitle")}</p>
-              <Link to="/register" className="mt-5 inline-block">
+              <a
+                href={EARLY_ACCESS_FORM_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-5 inline-block"
+              >
                 <Button>{t("faqPage.contact.cta")}</Button>
-              </Link>
+              </a>
             </div>
           </div>
         </div>
