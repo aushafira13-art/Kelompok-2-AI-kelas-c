@@ -41,12 +41,12 @@
   },
   "landing": {
     "meta": {
-      "title": "TeamSync — One Workspace. Better Collaboration."
+      "title": "TeamSync | One Workspace. Better Collaboration."
     },
     "hero": {
       "badge": "Built for student teams",
       "title": "One workspace. Better collaboration.",
-      "subtitle": "Projects, tasks, meetings and progress live in one calm space — so your team stops chasing chats and starts shipping work.",
+      "subtitle": "Projects, tasks, meetings and progress live in one calm space, so your team stops chasing chats and starts shipping work.",
       "ctaPrimary": "Start for free",
       "ctaSecondary": "See how it works",
       "note": "Free for teams up to 5 people · No credit card required",
@@ -91,7 +91,7 @@
     "solution": {
       "eyebrow": "The TeamSync way",
       "title": "One shared source of truth",
-      "subtitle": "Everything your team needs to plan, decide and deliver — without another group chat.",
+      "subtitle": "Everything your team needs to plan, decide and deliver, without another group chat.",
       "items": [
         {
           "title": "Plan together",
@@ -190,7 +190,7 @@
   },
   "featuresPage": {
     "meta": {
-      "title": "Features — TeamSync"
+      "title": "Features | TeamSync"
     },
     "hero": {
       "eyebrow": "Features",
@@ -267,7 +267,7 @@
   },
   "pricingPage": {
     "meta": {
-      "title": "Pricing — TeamSync"
+      "title": "Pricing | TeamSync"
     },
     "hero": {
       "eyebrow": "Pricing",
@@ -385,7 +385,7 @@
   },
   "faqPage": {
     "meta": {
-      "title": "FAQ — TeamSync"
+      "title": "FAQ | TeamSync"
     },
     "hero": {
       "eyebrow": "FAQ",
@@ -468,7 +468,7 @@
       "noAccount": "New to TeamSync?",
       "createAccount": "Create an account",
       "forgot": "Forgot password?",
-      "metaTitle": "Sign in — TeamSync"
+      "metaTitle": "Sign in | TeamSync"
     },
     "register": {
       "title": "Create your workspace",
@@ -477,7 +477,7 @@
       "hasAccount": "Already have an account?",
       "signIn": "Sign in",
       "terms": "By creating an account you agree to the Terms and Privacy Policy.",
-      "metaTitle": "Create account — TeamSync",
+      "metaTitle": "Create account | TeamSync",
       "checkEmail": {
         "title": "Check your inbox",
         "body": "We sent a confirmation link to {{email}}. Open it, then sign in.",
@@ -490,7 +490,7 @@
       "submit": "Send reset link",
       "sent": "If that email exists, a reset link is on its way.",
       "back": "Back to sign in",
-      "metaTitle": "Reset password — TeamSync"
+      "metaTitle": "Reset password | TeamSync"
     },
     "fields": {
       "name": "Full name",
@@ -530,7 +530,7 @@
       "submit": "Update password",
       "success": "Password updated. You can sign in now.",
       "invalidLink": "This reset link is invalid or has expired. Request a new one.",
-      "metaTitle": "New password — TeamSync"
+      "metaTitle": "New password | TeamSync"
     }
   },
   "validation": {
@@ -845,7 +845,7 @@
       },
       "insights": {
         "title": "AI insights",
-        "body": "Analyse workload balance or summarise project health. Results are suggestions only — nothing is changed automatically.",
+        "body": "Analyse workload balance or summarise project health. Results are suggestions only. Nothing is changed automatically.",
         "workload": "Balance workload",
         "summary": "Summarise progress",
         "empty": "Run an analysis to see suggestions here.",

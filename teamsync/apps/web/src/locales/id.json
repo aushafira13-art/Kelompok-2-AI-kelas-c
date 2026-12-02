@@ -41,12 +41,12 @@
   },
   "landing": {
     "meta": {
-      "title": "TeamSync — Satu Ruang Kerja. Kolaborasi Lebih Baik."
+      "title": "TeamSync | Satu Ruang Kerja. Kolaborasi Lebih Baik."
     },
     "hero": {
       "badge": "Dibuat untuk tim mahasiswa",
       "title": "Satu ruang kerja. Kolaborasi lebih baik.",
-      "subtitle": "Proyek, tugas, rapat, dan progres ada di satu tempat yang tenang — tim berhenti mengejar chat dan mulai menyelesaikan kerja.",
+      "subtitle": "Proyek, tugas, rapat, dan progres ada di satu tempat yang tenang. Tim berhenti mengejar chat dan mulai menyelesaikan kerja.",
       "ctaPrimary": "Mulai gratis",
       "ctaSecondary": "Lihat cara kerjanya",
       "note": "Gratis untuk tim hingga 5 orang · Tanpa kartu kredit",
@@ -91,7 +91,7 @@
     "solution": {
       "eyebrow": "Cara TeamSync",
       "title": "Satu sumber kebenaran bersama",
-      "subtitle": "Semua yang tim butuhkan untuk merencanakan, memutuskan, dan menyelesaikan — tanpa grup chat tambahan.",
+      "subtitle": "Semua yang tim butuhkan untuk merencanakan, memutuskan, dan menyelesaikan, tanpa grup chat tambahan.",
       "items": [
         {
           "title": "Rencanakan bersama",
@@ -190,7 +190,7 @@
   },
   "featuresPage": {
     "meta": {
-      "title": "Fitur — TeamSync"
+      "title": "Fitur | TeamSync"
     },
     "hero": {
       "eyebrow": "Fitur",
@@ -267,7 +267,7 @@
   },
   "pricingPage": {
     "meta": {
-      "title": "Harga — TeamSync"
+      "title": "Harga | TeamSync"
     },
     "hero": {
       "eyebrow": "Harga",
@@ -385,7 +385,7 @@
   },
   "faqPage": {
     "meta": {
-      "title": "FAQ — TeamSync"
+      "title": "FAQ | TeamSync"
     },
     "hero": {
       "eyebrow": "FAQ",
@@ -468,7 +468,7 @@
       "noAccount": "Baru di TeamSync?",
       "createAccount": "Buat akun",
       "forgot": "Lupa kata sandi?",
-      "metaTitle": "Masuk — TeamSync"
+      "metaTitle": "Masuk | TeamSync"
     },
     "register": {
       "title": "Buat ruang kerjamu",
@@ -477,7 +477,7 @@
       "hasAccount": "Sudah punya akun?",
       "signIn": "Masuk",
       "terms": "Dengan membuat akun, kamu menyetujui Ketentuan dan Kebijakan Privasi.",
-      "metaTitle": "Buat akun — TeamSync",
+      "metaTitle": "Buat akun | TeamSync",
       "checkEmail": {
         "title": "Cek kotak masuk Anda",
         "body": "Kami mengirim tautan konfirmasi ke {{email}}. Buka tautannya, lalu masuk.",
@@ -490,7 +490,7 @@
       "submit": "Kirim tautan",
       "sent": "Jika email itu terdaftar, tautan atur ulang sedang dikirim.",
       "back": "Kembali ke halaman masuk",
-      "metaTitle": "Atur ulang kata sandi — TeamSync"
+      "metaTitle": "Atur ulang kata sandi | TeamSync"
     },
     "fields": {
       "name": "Nama lengkap",
@@ -530,7 +530,7 @@
       "submit": "Perbarui kata sandi",
       "success": "Kata sandi diperbarui. Anda bisa masuk sekarang.",
       "invalidLink": "Tautan reset tidak valid atau sudah kedaluwarsa. Minta tautan baru.",
-      "metaTitle": "Kata sandi baru — TeamSync"
+      "metaTitle": "Kata sandi baru | TeamSync"
     }
   },
   "validation": {
@@ -845,7 +845,7 @@
       },
       "insights": {
         "title": "Wawasan AI",
-        "body": "Analisis keseimbangan beban kerja atau ringkas kesehatan proyek. Hasilnya hanya saran — tidak ada yang diubah otomatis.",
+        "body": "Analisis keseimbangan beban kerja atau ringkas kesehatan proyek. Hasilnya hanya saran. Tidak ada yang diubah otomatis.",
         "workload": "Seimbangkan beban",
         "summary": "Ringkas progres",
         "empty": "Jalankan analisis untuk melihat saran di sini.",
