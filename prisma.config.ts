@@ -1,19 +1,9 @@
-import { definePrismaConfig } from "prisma/config";
+import "dotenv/config";
+import { defineConfig } from "prisma/config";
 
-export default definePrismaConfig({
-  orm: {
-    datasource: {
-      provider: "sqlite",
-      url: "file:./dev.db",
-    },
-    adapter: {
-      name: "prisma-client-js",
-    },
-    family: {
-      name: "sqlite",
-    },
-    target: {
-      name: "lib",
-    },
+export default defineConfig({
+  schema: "prisma/schema.prisma",
+  datasource: {
+    url: process.env.DATABASE_URL,
   },
 });
