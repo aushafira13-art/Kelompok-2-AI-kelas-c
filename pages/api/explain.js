@@ -46,11 +46,11 @@ function isRateLimited(ip) {
   return false;
 }
 
-async function incrementUsage(userId, date) {
+async function incrementUsage(userId, date, kind = 'explain') {
   await prisma.aiUsage.upsert({
-    where: { userId_date: { userId, date } },
+    where: { userId_date_kind: { userId, date, kind } },
     update: { count: { increment: 1 } },
-    create: { userId, date, count: 1 },
+    create: { userId, date, kind, count: 1 },
   });
 }
 
@@ -151,7 +151,9 @@ export default async function handler(req, res) {
 
   if (user && !premium) {
     const usage = await prisma.aiUsage.findUnique({
-      where: { userId_date: { userId: user.id, date } },
+      where: {
+        userId_date_kind: { userId: user.id, date, kind: 'explain' },
+      },
       select: { count: true },
     });
 

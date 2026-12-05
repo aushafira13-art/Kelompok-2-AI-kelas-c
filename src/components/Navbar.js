@@ -45,6 +45,12 @@ export default function Navbar() {
 
         <nav className="flex flex-wrap items-center gap-2">
           <Link
+            href="/coach"
+            className="rounded-lg px-3 py-1.5 text-sm font-medium text-slate-700 transition hover:bg-slate-100"
+          >
+            Coach AI
+          </Link>
+          <Link
             href="/harga"
             className="rounded-lg px-3 py-1.5 text-sm font-medium text-slate-700 transition hover:bg-slate-100"
           >

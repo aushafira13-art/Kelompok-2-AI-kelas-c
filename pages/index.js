@@ -72,6 +72,12 @@ export default function Home() {
               Latihan Harian
             </a>
             <a
+              href="/coach"
+              className="inline-flex items-center justify-center rounded-xl bg-emerald-600 px-6 py-3 text-base font-semibold text-white transition hover:bg-emerald-700"
+            >
+              Coach AI
+            </a>
+            <a
               href="/harga"
               className="inline-flex items-center justify-center rounded-xl border border-indigo-200 bg-white px-6 py-3 text-base font-semibold text-indigo-700 transition hover:bg-indigo-50"
             >
