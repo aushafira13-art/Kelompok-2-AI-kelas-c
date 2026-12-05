@@ -13,51 +13,177 @@ import {
   Cell,
 } from 'recharts';
 
+function DailyActivityTable({ rows }) {
+  const sorted = [...rows].sort((a, b) =>
+    String(b.date).localeCompare(String(a.date))
+  );
+
+  return (
+    <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+      <h2 className="mb-3 text-lg font-semibold text-slate-800">
+        Aktivitas harian
+      </h2>
+      {sorted.length === 0 ? (
+        <p className="text-sm text-slate-500">Belum ada aktivitas harian.</p>
+      ) : (
+        <div className="overflow-x-auto">
+          <table className="w-full border-collapse text-sm">
+            <thead>
+              <tr className="border-b border-slate-200 text-left text-slate-500">
+                <th className="py-2 pr-4 font-medium">Tanggal</th>
+                <th className="py-2 font-medium">Jumlah soal</th>
+              </tr>
+            </thead>
+            <tbody>
+              {sorted.map((row) => {
+                const dateKey = String(row.date).slice(0, 10);
+                const label = new Date(`${dateKey}T00:00:00`).toLocaleDateString(
+                  'id-ID',
+                  { day: '2-digit', month: 'long', year: 'numeric' }
+                );
+                return (
+                  <tr
+                    key={row.date}
+                    className="border-b border-slate-100 last:border-0"
+                  >
+                    <td className="py-2 pr-4 text-slate-700">{label}</td>
+                    <td className="py-2 font-medium text-slate-900">
+                      {row.questionsAnswered}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  );
+}
+
 export default function Dashboard() {
   const [result, setResult] = useState(null);
   const [history, setHistory] = useState([]);
   const [target, setTarget] = useState(450);
   const [streak, setStreak] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [user, setUser] = useState(null);
+  const [dailyActivity, setDailyActivity] = useState([]);
+  const [serverTopicData, setServerTopicData] = useState([]);
+  const [serverTotal, setServerTotal] = useState(null);
+  const [historyError, setHistoryError] = useState('');
 
   useEffect(() => {
-    const rawResult = localStorage.getItem('stoefl_result');
-    const rawHistory = localStorage.getItem('stoefl_history');
-    const rawTarget = localStorage.getItem('stoefl_target');
+      let active = true;
 
-    if (rawResult) {
-      try {
-        setResult(JSON.parse(rawResult));
-      } catch (e) {
-        setResult(null);
+      async function load() {
+        try {
+          const rawResult = localStorage.getItem('stoefl_result');
+          const rawHistory = localStorage.getItem('stoefl_history');
+          const rawTarget = localStorage.getItem('stoefl_target');
+
+          if (rawResult) {
+            try {
+              setResult(JSON.parse(rawResult));
+            } catch (e) {
+              setResult(null);
+            }
+          }
+          if (rawHistory) {
+            try {
+              setHistory(JSON.parse(rawHistory));
+            } catch (e) {
+              setHistory([]);
+            }
+          }
+          if (rawTarget) {
+            try {
+              setTarget(parseInt(rawTarget, 10));
+            } catch (e) {
+              setTarget(450);
+            }
+          } else {
+            localStorage.setItem('stoefl_target', '450');
+          }
+          const rawStreak = localStorage.getItem('stoefl_streak');
+          if (rawStreak) {
+            try {
+              setStreak(JSON.parse(rawStreak));
+            } catch (e) {
+              setStreak(null);
+            }
+          }
+
+          const meRes = await fetch('/api/auth/me');
+          if (!meRes.ok) return;
+
+          const me = await meRes.json();
+          if (!active) return;
+          setUser(me);
+
+          const historyRes = await fetch('/api/history');
+          if (!historyRes.ok) {
+            if (active) setHistoryError('Gagal memuat riwayat dari server.');
+            return;
+          }
+
+          const data = await historyRes.json();
+          if (!active) return;
+
+          setHistoryError('');
+          const sessions = Array.isArray(data.sessions) ? data.sessions : [];
+          const latest = data.latestSession || sessions[0] || null;
+          const normalizedHistory = sessions.map((session) => ({
+            id: session.id,
+            type: session.type,
+            tanggal: session.createdAt,
+            min: session.scoreMin,
+            max: session.scoreMax,
+            jumlahSoal: session.questionCount || 0,
+          }));
+
+          setHistory(normalizedHistory);
+          setStreak({ streak: data.streak || 0 });
+          setServerTopicData(
+            (Array.isArray(data.topicSummary) ? data.topicSummary : []).map(
+              (topic) => ({
+                topic: topic.topic,
+                pct: topic.percentage ?? topic.pct ?? 0,
+                correct: topic.correct || 0,
+                total: topic.total || 0,
+              })
+            )
+          );
+          setServerTotal(
+            typeof data.totalQuestions === 'number' ? data.totalQuestions : null
+          );
+          setDailyActivity(
+            Array.isArray(data.dailyActivity) ? data.dailyActivity : []
+          );
+
+          if (latest) {
+            setResult({
+              theta: latest.theta,
+              scoreRange: { min: latest.scoreMin, max: latest.scoreMax },
+              answers: [],
+              date: latest.createdAt,
+            });
+          } else {
+            setResult(null);
+          }
+        } catch (e) {
+          if (active) setHistoryError('Gagal memuat riwayat dari server.');
+        } finally {
+          if (active) setLoading(false);
+        }
       }
-    }
-    if (rawHistory) {
-      try {
-        setHistory(JSON.parse(rawHistory));
-      } catch (e) {
-        setHistory([]);
-      }
-    }
-    if (rawTarget) {
-      try {
-        setTarget(parseInt(rawTarget, 10));
-      } catch (e) {
-        setTarget(450);
-      }
-    } else {
-      localStorage.setItem('stoefl_target', '450');
-    }
-    const rawStreak = localStorage.getItem('stoefl_streak');
-    if (rawStreak) {
-      try {
-        setStreak(JSON.parse(rawStreak));
-      } catch (e) {
-        setStreak(null);
-      }
-    }
-    setLoading(false);
-  }, []);
+
+      load();
+
+      return () => {
+        active = false;
+      };
+    }, []);
 
   if (loading) {
     return (
@@ -68,27 +194,65 @@ export default function Dashboard() {
   }
 
   if (!result) {
-    return (
-      <div className="min-h-screen flex flex-col items-center justify-center bg-slate-50">
-        <div className="max-w-md text-center">
-          <span className="text-6xl">📊</span>
-          <h1 className="mt-4 text-2xl font-bold text-slate-800">
-            Belum ada hasil tes
-          </h1>
-          <p className="mt-2 text-slate-600">
-            Kerjakan placement test terlebih dahulu untuk melihat estimasi skor
-            dan peta kelemahan.
-          </p>
-          <a
-            href="/placement"
-            className="mt-6 inline-block rounded-xl bg-indigo-600 px-6 py-3 font-semibold text-white hover:bg-indigo-700"
-          >
-            Mulai Placement Test
-          </a>
+      return (
+        <div className="min-h-screen flex flex-col items-center justify-center bg-slate-50 px-4 py-10">
+          <div className="max-w-md text-center">
+            <span className="text-6xl">📊</span>
+            {user ? (
+              <>
+                <h1 className="mt-4 text-2xl font-bold text-slate-800">
+                  Belum ada sesi
+                </h1>
+                <p className="mt-2 text-slate-600">
+                  Kerjakan placement test atau latihan harian untuk mulai
+                  menyimpan riwayat.
+                </p>
+                <div className="mt-6">
+                  <DailyActivityTable rows={dailyActivity} />
+                </div>
+                <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
+                  <a
+                    href="/placement"
+                    className="rounded-xl bg-indigo-600 px-6 py-3 font-semibold text-white hover:bg-indigo-700"
+                  >
+                    Mulai Placement Test
+                  </a>
+                  <a
+                    href="/latihan"
+                    className="rounded-xl border border-slate-300 bg-white px-6 py-3 font-semibold text-slate-700 hover:bg-slate-50"
+                  >
+                    Latihan Harian
+                  </a>
+                </div>
+              </>
+            ) : (
+              <>
+                <h1 className="mt-4 text-2xl font-bold text-slate-800">
+                  Belum ada hasil tes
+                </h1>
+                <p className="mt-2 text-slate-600">
+                  Kerjakan placement test terlebih dahulu untuk melihat estimasi
+                  skor dan peta kelemahan.
+                </p>
+                <a
+                  href="/placement"
+                  className="mt-6 inline-block rounded-xl bg-indigo-600 px-6 py-3 font-semibold text-white hover:bg-indigo-700"
+                >
+                  Mulai Placement Test
+                </a>
+                <div className="mt-6 rounded-xl border border-indigo-200 bg-indigo-50 p-4 text-sm text-indigo-900">
+                  Belum masuk?{' '}
+                  <a href="/login" className="font-semibold underline">
+                    Masuk
+                  </a>{' '}
+                  agar progresmu tersimpan.
+                </div>
+              </>
+            )}
+          </div>
         </div>
-      </div>
-    );
-  }
+      );
+    }
 
   const { scoreRange, theta } = result;
   const lastAnswers = result.answers || [];
@@ -98,7 +262,10 @@ export default function Dashboard() {
   const diff = target - scoreRange.min;
 
   // Total soal yang pernah dijawab
-  const totalSoalDone = allHistory.reduce((sum, h) => sum + (h.jumlahSoal || 0), 0);
+    const totalSoalDone =
+      serverTotal !== null
+        ? serverTotal
+        : allHistory.reduce((sum, h) => sum + (h.jumlahSoal || 0), 0);
 
   // Streak
   const streakCount = streak ? streak.streak || 0 : 0;
@@ -129,11 +296,17 @@ export default function Dashboard() {
     topicMap.get(a.topic).total += 1;
     if (a.correct) topicMap.get(a.topic).correct += 1;
   });
-  const topicData = Array.from(topicMap.entries()).map(([topic, data]) => ({
-    topic,
-    pct: Math.round((data.correct / data.total) * 100),
-  }));
-  const sortedTopicData = [...topicData].sort((a, b) => a.pct - b.pct);
+  const topicDataFromAnswers = Array.from(topicMap.entries()).map(
+      ([topic, data]) => ({
+        topic,
+        pct: Math.round((data.correct / data.total) * 100),
+      })
+    );
+    const topicData =
+      user && serverTopicData.length > 0
+        ? serverTopicData
+        : topicDataFromAnswers;
+    const sortedTopicData = [...topicData].sort((a, b) => a.pct - b.pct);
 
   const colors = ['#6366f1', '#f59e0b', '#10b981', '#ef4444', '#8b5cf6', '#ec4899'];
 
@@ -167,7 +340,24 @@ export default function Dashboard() {
           </div>
         </div>
 
-        {/* Garis selisih target vs estimasi */}
+                {!user && (
+                  <div className="mt-4 flex flex-col gap-2 rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-3 text-sm text-indigo-900 sm:flex-row sm:items-center sm:justify-between">
+                    <span>Belum masuk? Masuk agar progresmu tersimpan.</span>
+                    <a
+                      href="/login"
+                      className="font-semibold text-indigo-700 underline"
+                    >
+                      Masuk
+                    </a>
+                  </div>
+                )}
+                {user && historyError && (
+                  <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+                    {historyError}
+                  </div>
+                )}
+
+                {/* Garis selisih target vs estimasi */}
         {scoreRange && (
           <div className="mt-4 flex flex-wrap items-end justify-between gap-4">
             <div className="flex flex-wrap items-baseline gap-2">
@@ -325,6 +515,12 @@ export default function Dashboard() {
             )}
           </div>
         </div>
+
+        {user && (
+          <div className="mt-6">
+            <DailyActivityTable rows={dailyActivity} />
+          </div>
+        )}
 
         {/* Disclaimer */}
         <div className="mt-6 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">

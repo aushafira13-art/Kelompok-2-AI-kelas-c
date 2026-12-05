@@ -7,6 +7,7 @@ import {
   thetaToToeflScore,
 } from '../src/lib/adaptive';
 import { questions } from '../src/lib/questions';
+import { getCurrentUser, saveSession } from '../src/lib/sessionSync';
 
 const TOTAL = 18;
 const ALLOWED = ['structure', 'reading'];
@@ -46,7 +47,7 @@ export default function Placement() {
     setSelectedIndex(idx);
   };
 
-  const handleLanjut = () => {
+  const handleLanjut = async () => {
     if (selectedIndex === null) return;
     const q = currentQuestion;
     const isCorrect = selectedIndex === q.answerIndex;
@@ -129,6 +130,22 @@ export default function Placement() {
         localStorage.setItem('stoefl_streak', JSON.stringify(streakData));
       } catch (e) {
         // simpan streak gagal, abaikan
+      }
+
+      const user = await getCurrentUser();
+      if (user) {
+        await saveSession({
+          type: 'placement',
+          theta: newThetaState,
+          scoreMin: score.min,
+          scoreMax: score.max,
+          answers: newAnswers.map((answer) => ({
+            questionId: answer.id,
+            topic: answer.topic,
+            section: answer.section,
+            correct: answer.correct,
+          })),
+        });
       }
 
       window.location.href = '/hasil';

@@ -1,7 +1,8 @@
 import Head from 'next/head';
 import { useEffect, useState } from 'react';
 import { questions } from '../src/lib/questions';
-import { updateTheta } from '../src/lib/adaptive';
+import { updateTheta, thetaToToeflScore } from '../src/lib/adaptive';
+import { getCurrentUser, saveSession } from '../src/lib/sessionSync';
 
 const SESSION_SIZE = 10;
 const DAILY_LIMIT = 10;
@@ -62,6 +63,7 @@ export default function Latihan() {
   const [answeredIds, setAnsweredIds] = useState([]);
   const [selected, setSelected] = useState(null);
   const [score, setScore] = useState(0);
+  const [sessionAnswers, setSessionAnswers] = useState([]);
   const [finished, setFinished] = useState(false);
 
   useEffect(() => {
@@ -90,6 +92,15 @@ export default function Latihan() {
     const today = ymd(new Date());
     const correct = index === current.answerIndex;
     setSelected(index);
+    setSessionAnswers((prev) => [
+      ...prev,
+      {
+        questionId: current.id,
+        topic: current.topic,
+        section: current.section,
+        correct,
+      },
+    ]);
     if (correct) setScore((s) => s + 1);
 
     setTheta((t) => updateTheta(t, current.b, correct ? 1 : 0, answeredIds.length));
@@ -110,11 +121,27 @@ export default function Latihan() {
     writeJSON('stoefl_daily', { tanggal: today, jumlah: used + 1 });
   }
 
-  function handleNext() {
+  async function handleNext() {
     const ids = [...answeredIds, current.id];
     setAnsweredIds(ids);
     setSelected(null);
     if (ids.length >= total) {
+      const scoreRange = thetaToToeflScore(theta, total);
+      const user = await getCurrentUser();
+      if (user) {
+        await saveSession({
+          type: 'latihan',
+          theta,
+          scoreMin: scoreRange.min,
+          scoreMax: scoreRange.max,
+          answers: sessionAnswers.map((answer) => ({
+            questionId: answer.questionId,
+            topic: answer.topic,
+            section: answer.section,
+            correct: answer.correct,
+          })),
+        });
+      }
       setFinished(true);
       return;
     }
