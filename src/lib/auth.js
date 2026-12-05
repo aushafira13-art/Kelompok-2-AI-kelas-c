@@ -37,6 +37,13 @@ export function setTokenCookie(res, token) {
   res.setHeader('Set-Cookie', parts.join('; '));
 }
 
+export function issueSession(res, user) {
+  const token = jwt.sign({ id: user.id }, process.env.JWT_SECRET, {
+    expiresIn: '7d',
+  });
+  setTokenCookie(res, token);
+}
+
 export function clearTokenCookie(res) {
   const isProduction = process.env.NODE_ENV === 'production';
   const parts = [

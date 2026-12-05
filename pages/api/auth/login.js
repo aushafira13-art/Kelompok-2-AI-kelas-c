@@ -1,7 +1,6 @@
 import bcrypt from 'bcryptjs';
-import jwt from 'jsonwebtoken';
 import { prisma } from '../../../src/lib/prisma';
-import { publicUser, setTokenCookie } from '../../../src/lib/auth';
+import { publicUser, issueSession } from '../../../src/lib/auth';
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
@@ -31,11 +30,7 @@ export default async function handler(req, res) {
       return res.status(401).json({ error: 'Email atau password salah' });
     }
 
-    const token = jwt.sign({ id: user.id }, process.env.JWT_SECRET, {
-      expiresIn: '7d',
-    });
-
-    setTokenCookie(res, token);
+    issueSession(res, user);
 
     return res.status(200).json(publicUser(user));
   } catch (err) {

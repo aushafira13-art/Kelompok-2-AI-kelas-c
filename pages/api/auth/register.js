@@ -1,6 +1,6 @@
 import bcrypt from 'bcryptjs';
 import { prisma } from '../../../src/lib/prisma';
-import { publicUser } from '../../../src/lib/auth';
+import { publicUser, issueSession } from '../../../src/lib/auth';
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
@@ -23,6 +23,10 @@ export default async function handler(req, res) {
     return res.status(400).json({ error: 'Nama wajib diisi' });
   }
 
+  if (!process.env.JWT_SECRET) {
+    return res.status(500).json({ error: 'Konfigurasi server tidak lengkap' });
+  }
+
   try {
     const passwordHash = await bcrypt.hash(password, 10);
     const user = await prisma.user.create({
@@ -32,6 +36,8 @@ export default async function handler(req, res) {
         name: name.trim(),
       },
     });
+
+    issueSession(res, user);
 
     return res.status(201).json(publicUser(user));
   } catch (err) {
