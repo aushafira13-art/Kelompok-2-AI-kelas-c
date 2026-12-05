@@ -44,3 +44,11 @@ model DailyActivity {
 
   @@unique([userId, date])
 }
+
+model AiUsage {
+  userId String
+  date   String
+  count  Int      @default(0)
+
+  @@id([userId, date])
+}

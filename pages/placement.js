@@ -56,7 +56,13 @@ export default function Placement() {
 
     const newAnswers = [
       ...answers,
-      { id: q.id, topic: q.topic, section: q.section, correct: isCorrect },
+      {
+        id: q.id,
+        topic: q.topic,
+        section: q.section,
+        correct: isCorrect,
+        selectedIndex,
+      },
     ];
     const newAnsweredIds = [...answeredIds, q.id];
 

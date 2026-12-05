@@ -4,6 +4,7 @@ import { questions } from '../src/lib/questions';
 import { updateTheta, thetaToToeflScore } from '../src/lib/adaptive';
 import { getCurrentUser, saveSession } from '../src/lib/sessionSync';
 import { isPremium } from '../src/lib/plans';
+import AiExplanation from '../src/components/AiExplanation';
 
 const SESSION_SIZE = 10;
 const DAILY_LIMIT = 10;
@@ -308,6 +309,12 @@ export default function Latihan() {
                 {selected === current.answerIndex ? 'Benar!' : `Kurang tepat. Jawaban benar: ${letter(current.answerIndex)}.`}
               </p>
               <p className="mt-1 text-sm text-slate-700">{current.explanation}</p>
+              {selected !== current.answerIndex && (
+                <AiExplanation
+                  question={current}
+                  chosenIndex={selected}
+                />
+              )}
               <button
                 onClick={handleNext}
                 className="mt-3 rounded-lg bg-indigo-600 px-4 py-2 font-medium text-white"

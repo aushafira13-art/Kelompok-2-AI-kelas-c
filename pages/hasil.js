@@ -10,6 +10,8 @@ import {
   ResponsiveContainer,
 } from 'recharts';
 
+import AiExplanation from '../src/components/AiExplanation';
+
 export default function Hasil() {
   const [result, setResult] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -88,7 +90,16 @@ export default function Hasil() {
     .filter((a) => !a.correct)
     .map((a) => {
       const q = questions.find((el) => el.id === a.id);
-      return { ...a, text: q ? q.text : '', explanation: q ? q.explanation : '' };
+      const chosenIndex =
+        a.selectedIndex !== undefined ? a.selectedIndex : a.answerIndex;
+
+      return {
+        ...a,
+        question: q || null,
+        chosenIndex,
+        text: q ? q.text : '',
+        explanation: q ? q.explanation : '',
+      };
     });
 
   const tanggal = new Date(date).toLocaleDateString('id-ID', {
@@ -223,6 +234,15 @@ export default function Hasil() {
                         </span>{' '}
                         - penjelasan: {a.explanation}
                       </p>
+                      {a.question &&
+                        a.chosenIndex !== undefined &&
+                        a.chosenIndex !== null &&
+                        Number.isInteger(Number(a.chosenIndex)) && (
+                          <AiExplanation
+                            question={a.question}
+                            chosenIndex={Number(a.chosenIndex)}
+                          />
+                        )}
                     </div>
                     <span className="mt-1 text-sm font-semibold text-red-600">
                       Salah
