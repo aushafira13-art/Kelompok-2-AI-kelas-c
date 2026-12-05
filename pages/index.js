@@ -71,6 +71,12 @@ export default function Home() {
             >
               Latihan Harian
             </a>
+            <a
+              href="/harga"
+              className="inline-flex items-center justify-center rounded-xl border border-indigo-200 bg-white px-6 py-3 text-base font-semibold text-indigo-700 transition hover:bg-indigo-50"
+            >
+              Lihat paket
+            </a>
           </div>
           <p className="mt-4 text-sm text-slate-500">
             Tanpa login · Hasil dalam 10 menit · Estimasi skor + peta kelemahan
@@ -203,6 +209,14 @@ export default function Home() {
                 <p className="mt-2 text-sm text-slate-600">{p.desc}</p>
               </div>
             ))}
+          </div>
+          <div className="mt-6 text-center">
+            <a
+              href="/harga"
+              className="inline-flex items-center justify-center rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-700"
+            >
+              Lihat paket
+            </a>
           </div>
         </div>
       </section>

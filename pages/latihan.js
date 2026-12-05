@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { questions } from '../src/lib/questions';
 import { updateTheta, thetaToToeflScore } from '../src/lib/adaptive';
 import { getCurrentUser, saveSession } from '../src/lib/sessionSync';
+import { isPremium } from '../src/lib/plans';
 
 const SESSION_SIZE = 10;
 const DAILY_LIMIT = 10;
@@ -65,26 +66,57 @@ export default function Latihan() {
   const [score, setScore] = useState(0);
   const [sessionAnswers, setSessionAnswers] = useState([]);
   const [finished, setFinished] = useState(false);
+  const [premium, setPremium] = useState(false);
 
   useEffect(() => {
-    const today = ymd(new Date());
-    const result = readJSON('stoefl_result', null);
-    const startTheta = result && typeof result.theta === 'number' ? result.theta : 0;
-    const daily = readJSON('stoefl_daily', { tanggal: today, jumlah: 0 });
-    const used = daily.tanggal === today ? daily.jumlah : 0;
-    const remaining = DAILY_LIMIT - used;
+    let active = true;
 
-    setTheta(startTheta);
-    if (remaining <= 0) {
-      setLimitReached(true);
-      setReady(true);
-      return;
-    }
-    const size = Math.min(SESSION_SIZE, remaining);
-    setTotal(size);
-    const review = readJSON('stoefl_review', []);
-    setCurrent(pickNext(startTheta, [], review, today));
-    setReady(true);
+    getCurrentUser()
+      .then((currentUser) => {
+        if (!active) return;
+
+        const isPremiumUser = Boolean(isPremium(currentUser));
+        setPremium(isPremiumUser);
+
+        const today = ymd(new Date());
+        const result = readJSON('stoefl_result', null);
+        const startTheta =
+          result && typeof result.theta === 'number' ? result.theta : 0;
+        const daily = readJSON('stoefl_daily', { tanggal: today, jumlah: 0 });
+        const used =
+          !isPremiumUser &&
+          daily &&
+          daily.tanggal === today &&
+          Number.isFinite(daily.jumlah)
+            ? daily.jumlah
+            : 0;
+        const limit = isPremiumUser ? Number.MAX_SAFE_INTEGER : DAILY_LIMIT;
+        const remaining = limit - used;
+
+        setTheta(startTheta);
+
+        if (remaining <= 0) {
+          setLimitReached(true);
+          setReady(true);
+          return;
+        }
+
+        const size = Math.min(SESSION_SIZE, remaining);
+        setTotal(size);
+        const review = readJSON('stoefl_review', []);
+        setCurrent(pickNext(startTheta, [], review, today));
+        setReady(true);
+      })
+      .catch(() => {
+        if (active) {
+          setPremium(false);
+          setReady(true);
+        }
+      });
+
+    return () => {
+      active = false;
+    };
   }, []);
 
   function handleAnswer(index) {
@@ -115,10 +147,15 @@ export default function Latihan() {
     }
     writeJSON('stoefl_review', review);
 
-    // Update batas harian
-    const daily = readJSON('stoefl_daily', { tanggal: today, jumlah: 0 });
-    const used = daily.tanggal === today ? daily.jumlah : 0;
-    writeJSON('stoefl_daily', { tanggal: today, jumlah: used + 1 });
+    // Update batas harian (hanya untuk non-premium)
+    if (!premium) {
+      const daily = readJSON('stoefl_daily', { tanggal: today, jumlah: 0 });
+      const used =
+        daily && daily.tanggal === today && Number.isFinite(daily.jumlah)
+          ? daily.jumlah
+          : 0;
+      writeJSON('stoefl_daily', { tanggal: today, jumlah: used + 1 });
+    }
   }
 
   async function handleNext() {
@@ -203,7 +240,9 @@ export default function Latihan() {
           </p>
           <div className="mt-4 flex gap-3">
             <a href="/dashboard" className="rounded-lg bg-indigo-600 px-4 py-2 text-white font-medium">Ke Dashboard</a>
-            <a href="/latihan" className="rounded-lg border border-slate-300 px-4 py-2 text-slate-700">Latihan lagi</a>
+            <a href="/latihan" className="rounded-lg border border-slate-300 px-4 py-2 text-slate-700">
+              {premium ? 'Mulai sesi baru' : 'Latihan lagi'}
+            </a>
           </div>
         </div>
       </div>

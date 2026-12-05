@@ -1,6 +1,8 @@
 import jwt from 'jsonwebtoken';
 import { prisma } from './prisma';
 
+export { isPremium } from './plans';
+
 const COOKIE_NAME = 'stoefl_token';
 const COOKIE_MAX_AGE = 60 * 60 * 24 * 7; // 7 days
 

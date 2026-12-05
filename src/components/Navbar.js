@@ -44,6 +44,12 @@ export default function Navbar() {
         </Link>
 
         <nav className="flex flex-wrap items-center gap-2">
+          <Link
+            href="/harga"
+            className="rounded-lg px-3 py-1.5 text-sm font-medium text-slate-700 transition hover:bg-slate-100"
+          >
+            Lihat paket
+          </Link>
           {loading ? (
             <span className="text-sm text-slate-500">Memuat...</span>
           ) : user ? (

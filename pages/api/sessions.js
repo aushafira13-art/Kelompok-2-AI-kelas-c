@@ -1,5 +1,6 @@
 import { prisma } from '../../src/lib/prisma';
 import { getUserFromRequest } from '../../src/lib/auth';
+import { isPremium } from '../../src/lib/plans';
 
 function todayString() {
   return new Date().toISOString().slice(0, 10);
@@ -63,6 +64,24 @@ export default async function handler(req, res) {
   const date = todayString();
 
   try {
+    if (type === 'latihan' && !isPremium(user)) {
+      const activity = await prisma.dailyActivity.findUnique({
+        where: {
+          userId_date: {
+            userId: user.id,
+            date,
+          },
+        },
+        select: {
+          questionsAnswered: true,
+        },
+      });
+
+      if (activity && activity.questionsAnswered >= 10) {
+        return res.status(403).json({ error: 'Batas harian paket Gratis' });
+      }
+    }
+
     const saved = await prisma.$transaction(async (tx) => {
       const session = await tx.testSession.create({
         data: {

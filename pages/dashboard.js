@@ -12,6 +12,7 @@ import {
   Bar,
   Cell,
 } from 'recharts';
+import { isPremium } from '../src/lib/plans';
 
 function DailyActivityTable({ rows }) {
   const sorted = [...rows].sort((a, b) =>
@@ -57,6 +58,52 @@ function DailyActivityTable({ rows }) {
           </table>
         </div>
       )}
+    </div>
+  );
+}
+
+function PlanSummary({ user }) {
+  const active = isPremium(user);
+  const planName =
+    user.plan === 'pro' ? 'Pro' : user.plan === 'sprint' ? 'Sprint' : 'Gratis';
+  const expiry = user.planExpiresAt ? new Date(user.planExpiresAt) : null;
+  const expiryLabel =
+    expiry && !Number.isNaN(expiry.getTime())
+      ? expiry.toLocaleDateString('id-ID', {
+          day: '2-digit',
+          month: 'long',
+          year: 'numeric',
+        })
+      : '—';
+  const status = active
+    ? 'Premium aktif'
+    : user.plan === 'free'
+      ? 'Paket Gratis'
+      : 'Paket tidak aktif';
+
+  return (
+    <div className="mt-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+            Paket
+          </p>
+          <p className="text-lg font-bold text-slate-900">{planName}</p>
+          <p className={`text-sm ${active ? 'text-emerald-700' : 'text-slate-600'}`}>
+            {status}
+          </p>
+        </div>
+        <div className="sm:text-right">
+          <p className="text-xs text-slate-500">Tanggal berakhir</p>
+          <p className="text-sm font-semibold text-slate-800">{expiryLabel}</p>
+        </div>
+        <a
+          href="/harga"
+          className="self-start rounded-xl border border-slate-300 px-4 py-2 text-center text-sm font-semibold text-slate-700 transition hover:bg-slate-50 sm:self-auto"
+        >
+          Lihat paket
+        </a>
+      </div>
     </div>
   );
 }
@@ -207,6 +254,7 @@ export default function Dashboard() {
                   Kerjakan placement test atau latihan harian untuk mulai
                   menyimpan riwayat.
                 </p>
+                <PlanSummary user={user} />
                 <div className="mt-6">
                   <DailyActivityTable rows={dailyActivity} />
                 </div>
@@ -340,7 +388,9 @@ export default function Dashboard() {
           </div>
         </div>
 
-                {!user && (
+        <PlanSummary user={user} />
+
+        {!user && (
                   <div className="mt-4 flex flex-col gap-2 rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-3 text-sm text-indigo-900 sm:flex-row sm:items-center sm:justify-between">
                     <span>Belum masuk? Masuk agar progresmu tersimpan.</span>
                     <a
