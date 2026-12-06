@@ -325,10 +325,36 @@ export default function Dashboard() {
   const streakCount = streak ? streak.streak || 0 : 0;
   const pemula = totalSoalDone >= 18;
   const konsisten = streakCount >= 3;
-  const siapTempur = totalSoalDone >= 60;
+  // Progress menuju target: batas bawah sesi pertama -> batas bawah sesi terakhir
+  const firstSession = allHistory.reduce((earliest, h) => {
+    if (!h || !h.tanggal) return earliest;
+    if (!earliest) return h;
+    const current = new Date(h.tanggal).getTime();
+    const previous = new Date(earliest.tanggal).getTime();
+    if (!Number.isFinite(previous)) return h;
+    if (!Number.isFinite(current)) return earliest;
+    return current < previous ? h : earliest;
+  }, null);
 
-  // Siap ikut tes resmi: batas bawah >= target + 15 && totalSoalDone >= 60
-  const canTakeOfficial = scoreRange.min >= target + 15 && totalSoalDone >= 60;
+  const firstMin =
+    firstSession && Number.isFinite(Number(firstSession.min))
+      ? Number(firstSession.min)
+      : null;
+  const latestMin =
+    scoreRange && Number.isFinite(Number(scoreRange.min))
+      ? Number(scoreRange.min)
+      : null;
+
+  let progress = 0;
+  if (latestMin !== null && firstMin !== null) {
+    const denominator = target - firstMin;
+    if (denominator > 0) {
+      progress = ((latestMin - firstMin) / denominator) * 100;
+    } else {
+      progress = latestMin >= target ? 100 : 0;
+    }
+    progress = Math.max(0, Math.min(100, progress));
+  }
 
   // --- Gerak (progress) data ---
   const chartData = allHistory.map((h) => ({
@@ -437,29 +463,51 @@ export default function Dashboard() {
           </div>
         )}
 
-        {/* Indikator kesiapan */}
-        <div
-          className={`mt-4 rounded-xl p-4 ${
-            canTakeOfficial
-              ? 'bg-emerald-50 border border-emerald-200'
-              : 'bg-amber-50 border border-amber-200'
-          }`}
-        >
-          {canTakeOfficial ? (
-            <p className="text-sm font-semibold text-emerald-700">
-              ✅ Siap ikut tes resmi
+        {/* Progres menuju target */}
+        {scoreRange && (
+          <div className="mt-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+              <div>
+                <h2 className="text-lg font-semibold text-slate-800">
+                  Progres menuju target
+                </h2>
+                <p className="mt-1 text-sm text-slate-600">
+                  Skor estimasi terakhir:{' '}
+                  <span className="font-semibold text-slate-900">
+                    {scoreRange.min} - {scoreRange.max}
+                  </span>
+                  <span className="ml-2">
+                    Target: <span className="font-semibold text-slate-900">{target}</span>
+                  </span>
+                </p>
+              </div>
+              <a
+                href="/coach"
+                role="button"
+                className="self-start rounded-xl bg-indigo-600 px-4 py-2 text-center text-sm font-semibold text-white transition hover:bg-indigo-700 sm:self-auto"
+              >
+                Tanya Coach AI
+              </a>
+            </div>
+            <div className="mt-3">
+              <div className="flex items-center justify-between text-xs text-slate-600">
+                <span>Progres ke target</span>
+                <span>{Math.round(progress)}%</span>
+              </div>
+              <div className="mt-1 h-2 w-full overflow-hidden rounded-full bg-slate-200">
+                <div
+                  className="h-full rounded-full bg-indigo-600"
+                  style={{ width: `${Math.round(progress)}%` }}
+                />
+              </div>
+            </div>
+            <p className="mt-2 text-sm text-slate-700">
+              {scoreRange.min >= target
+                ? 'Kamu sudah melewati targetmu, tetap latihan supaya konsisten'
+                : `Kurang ${target - scoreRange.min} poin lagi dari targetmu`}
             </p>
-          ) : (
-            <p className="text-sm font-semibold text-amber-700">
-              ❌ Belum siap
-            </p>
-          )}
-          <p className="text-xs text-slate-600 mt-1">
-            {canTakeOfficial
-              ? 'Semua syarat terpenuhi.'
-              : `Batas bawah skor ${scoreRange.min} >= ${target + 15} (${scoreRange.min >= target + 15 ? 'ya' : 'tidak'})\nTotal soal ${totalSoalDone} >= 60 (${totalSoalDone >= 60 ? 'ya' : 'tidak'}).`}
-          </p>
-        </div>
+          </div>
+        )}
 
         {/* Streak & Badges */}
         <div className="mt-6 flex flex-col gap-4">
@@ -474,9 +522,6 @@ export default function Dashboard() {
             </span>
             <span className={`rounded-full px-3 py-1 text-xs font-semibold ${konsisten ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-500'}`}>
               Konsisten
-            </span>
-            <span className={`rounded-full px-3 py-1 text-xs font-semibold ${siapTempur ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-500'}`}>
-              Siap Tempur
             </span>
           </div>
         </div>
