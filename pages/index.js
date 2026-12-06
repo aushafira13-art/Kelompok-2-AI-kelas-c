@@ -35,16 +35,13 @@ export default function Home() {
             TOEFL ITP Adaptif
           </span>
           <h1 className="mt-6 text-4xl font-extrabold leading-tight sm:text-5xl">
-            Tes TOEFL ITP yang{" "}
-            <span className="bg-gradient-to-r from-indigo-600 to-sky-500 bg-clip-text text-transparent">
-              menyesuaikan
-            </span>{" "}
-            dengan kemampuanmu
+            Belajar TOEFL dengan mudah: latihan singkat, penjelasan Bahasa Indonesia, dan asisten AI yang menemani.
           </h1>
           <p className="mt-4 text-base text-slate-600 sm:text-lg">
-            Letakkan diri kamu pada skala <strong className="font-semibold text-slate-900">310–677</strong>.
-            Soal ikut bertambah atau berkurang sulitnya mengikuti titik akurasi
-            (theta) kamu secara real-time.
+            Masih bingung mulai belajar TOEFL? Penjelasan di buku sering terasa
+            sulit, dan kamu tidak tahu harus latihan apa. Mulai dengan latihan
+            singkat, penjelasan Bahasa Indonesia, dan Coach AI yang membantu
+            menentukan langkah berikutnya.
           </p>
           <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
             <a
@@ -73,7 +70,7 @@ export default function Home() {
             </a>
             <a
               href="/coach"
-              className="inline-flex items-center justify-center rounded-xl bg-emerald-600 px-6 py-3 text-base font-semibold text-white transition hover:bg-emerald-700"
+              className="inline-flex items-center justify-center rounded-xl bg-indigo-600 px-6 py-3 text-base font-semibold text-white transition hover:bg-indigo-700"
             >
               Coach AI
             </a>
@@ -85,37 +82,39 @@ export default function Home() {
             </a>
           </div>
           <p className="mt-4 text-sm text-slate-500">
-            Tanpa login · Hasil dalam 10 menit · Estimasi skor + peta kelemahan
+            Tanpa login · Latihan singkat · Penjelasan Bahasa Indonesia + peta kelemahan
           </p>
         </div>
       </section>
 
-      {/* Steps */}
       {/* Masalah */}
-<section className="py-12 sm:py-16 bg-white">
-  <div className="mx-auto max-w-5xl px-6">
-    <div className="grid gap-6 md:grid-cols-2">
-      <div>
-        <h2 className="text-2xl font-bold sm:text-3xl">Masalah yang sering kamu alami</h2>
-        <ul className="mt-4 space-y-3 text-slate-600">
-          <li className="flex items-center gap-2"><span>•</span> Tes TOEFL mahal dan memakan waktu</li>
-          <li className="flex items-center gap-2"><span>•</span> Takut gagal sebelum melihat skor sebenarnya</li>
-          <li className="flex items-center gap-2"><span>•</span> Tidak tahu di mana lemah</li>
-        </ul>
-      </div>
-      <div>
-        <h2 className="text-2xl font-bold sm:text-3xl">Solusi STOEFL</h2>
-        <ul className="mt-4 space-y-3 text-slate-600">
-          <li className="flex items-center gap-2"><span>•</span> Tes adaptif yang menyesuaikan kesulitan</li>
-          <li className="flex items-center gap-2"><span>•</span> Estimasi skor + peta kelemahan</li>
-          <li className="flex items-center gap-2"><span>•</span> Target tracker</li>
-        </ul>
-      </div>
-    </div>
-  </div>
-</section>
+      <section className="py-12 sm:py-16 bg-white">
+        <div className="mx-auto max-w-5xl px-6">
+          <div className="grid gap-6 md:grid-cols-2">
+            <div>
+              <h2 className="text-2xl font-bold sm:text-3xl">
+                Masalah yang sering kamu alami
+              </h2>
+              <ul className="mt-4 space-y-3 text-slate-600">
+                <li className="flex items-center gap-2"><span>•</span> Bingung mulai belajar TOEFL dari mana</li>
+                <li className="flex items-center gap-2"><span>•</span> Penjelasan buku atau aplikasi terasa sulit dipahami</li>
+                <li className="flex items-center gap-2"><span>•</span> Tidak tahu harus latihan apa dan seberapa sering</li>
+              </ul>
+            </div>
+            <div>
+              <h2 className="text-2xl font-bold sm:text-3xl">Solusi STOEFL</h2>
+              <ul className="mt-4 space-y-3 text-slate-600">
+                <li className="flex items-center gap-2"><span>•</span> Latihan singkat yang menyesuaikan level kamu</li>
+                <li className="flex items-center gap-2"><span>•</span> Penjelasan Bahasa Indonesia, termasuk versi lebih sederhana</li>
+                <li className="flex items-center gap-2"><span>•</span> Coach AI dan latihan harian mengarahkan langkah berikutnya</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
 
-<section className="py-12 sm:py-16" id="cara">
+      {/* Cara kerja */}
+      <section className="py-12 sm:py-16" id="cara">
         <div className="mx-auto max-w-5xl px-6">
           <p className="text-sm font-semibold text-indigo-600 uppercase tracking-wider">
             Cara kerja
@@ -124,8 +123,8 @@ export default function Home() {
             Ini yang kamu alami di setiap langkah
           </h2>
           <p className="mt-2 text-sm text-slate-500">
-            Dua sistem bekerja together: pemilihan soal adaptif dan penilaian
-            berbasis model Rasch/Elo.
+            Dua sistem bekerja sama: pemilihan soal adaptif dan penilaian berbasis
+            model Rasch/Elo.
           </p>
 
           <div className="mt-8 grid gap-5 sm:grid-cols-3">
@@ -143,7 +142,7 @@ export default function Home() {
               {
                 n: "3",
                 title: "Dapatkan estimasi + peta",
-                desc: "Skor estimasi berupa rentang (310–677), plus peta lemahana per topik, siap arahkan ke target kamu.",
+                desc: "Skor estimasi berupa rentang (310–677), plus peta topik terlemah, jadi kamu tahu harus mulai latihan apa.",
               },
             ].map((s) => (
               <div
@@ -159,21 +158,33 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Fitur */}
+      {/* Fitur unggulan */}
       <section className="py-12 sm:py-16">
         <div className="mx-auto max-w-5xl px-6">
           <p className="text-sm font-semibold text-indigo-600 uppercase tracking-wider">
-            Fitur yang akan kamu dapatkan
+            Fitur unggulan
           </p>
-          <h2 className="mt-2 text-2xl font-bold sm:text-3xl">Fitur unggulan</h2>
-          <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <h2 className="mt-2 text-2xl font-bold sm:text-3xl">
+            AI yang mengenal progresmu
+          </h2>
+          <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {[
-              { name: "Placement adaptif", desc: "Soal menyesuaikan dengan kemampuanmu secara real-time." },
-              { name: "Latihan harian", desc: "Bimbingan konsisten agar kamu terus berlatih setiap hari." },
-              { name: "Prediksi skor", desc: "Estimasi skor dalam rentang 310–677, real-time." },
-              { name: "Peta kelemahan", desc: "Visualisasi topik mana yang perlu kamu perkuat." },
-              { name: "Target tracker", desc: "Lacak progres kamu terhadap target skor yang kamu setel." },
-              { name: "Riwayat & analisis", desc: "Simpan setiap hasil dan lihat perkembangan jangka panjang." },
+              {
+                name: "Penjelasan AI bertingkat",
+                desc: "Pilih penjelasan biasa atau opsi 'lebih sederhana' kalau materi terasa menantang.",
+              },
+              {
+                name: "Coach AI",
+                desc: "Asisten AI yang menemani belajar, menjawab pertanyaan, dan memberi langkah latihan berikutnya.",
+              },
+              {
+                name: "Peta kelemahan",
+                desc: "Lihat topik dengan persentase benar terendah setelah sesi untuk tahu harus fokus di mana.",
+              },
+              {
+                name: "Latihan harian dengan pengulangan soal salah",
+                desc: "Soal yang pernah salah muncul lagi sesuai jadwal pengulangan, supaya kamu tidak cepat lupa.",
+              },
             ].map((f) => (
               <div key={f.name} className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition hover:shadow-md">
                 <h3 className="text-lg font-semibold">{f.name}</h3>
@@ -203,15 +214,26 @@ export default function Home() {
           </h2>
           <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {[
-              { name: "Gratis", price: "Rp0", desc: "Unlimited placement test, estimasi skor, peta kelemahan." },
-              { name: "Pro", price: "Rp39.000/bulan", desc: "Latihan harian, prediksi skor, target tracker." },
-              { name: "Sprint", price: "Rp69.000", desc: "Intensive 30-day program, prediksi resmi, prioritas dukungan." },
+              {
+                name: "Gratis",
+                price: "Rp0",
+                desc: "placement, 10 soal/hari, 3 penjelasan AI dan 5 pesan Coach per hari.",
+              },
+              {
+                name: "Pro",
+                price: "Rp39.000/bulan",
+                desc: "Latihan dan AI lebih longgar.",
+              },
+              {
+                name: "Sprint",
+                price: "Rp69.000",
+                desc: "Akses 30 hari.",
+              },
             ].map((p) => (
               <div key={p.name} className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition hover:shadow-md">
                 <span className="inline-block rounded-full bg-indigo-100 px-3 py-1 text-xs font-medium text-indigo-700">mode demo</span>
                 <h3 className="mt-3 text-xl font-bold">{p.name}</h3>
                 <p className="mt-2 text-2xl font-bold text-indigo-600">{p.price}</p>
-                <p className="mt-2 text-xs text-slate-500">Institusi: Hubungi kami</p>
                 <p className="mt-2 text-sm text-slate-600">{p.desc}</p>
               </div>
             ))}
@@ -238,7 +260,7 @@ export default function Home() {
               { q: "Berapa lama waktunya?", a: "Sekitar 10–15 menit." },
               { q: "Apakah saya harus login?", a: "Tidak, cukup kerjakan dan lihat hasil." },
               { q: "Apakah bisa dipakai di HP?", a: "Ya, situs ini responsif." },
-              { q: "Bagaimana cara meningkatkan skor?", a: "Kerjakan latihan harian, fokus pada topik lemah, dan setel target." },
+              { q: "Bagaimana cara belajar lebih efektif?", a: "Kerjakan latihan harian, fokus pada topik lemah, dan gunakan Coach AI untuk belajar lebih terarah." },
             ].map((faq) => (
               <div key={faq.q} className="rounded-xl border border-slate-200 p-4">
                 <h3 className="font-semibold">{faq.q}</h3>
@@ -253,11 +275,11 @@ export default function Home() {
       <section className="py-12 sm:py-20 bg-indigo-600">
         <div className="mx-auto max-w-3xl px-6 text-center">
           <h2 className="text-2xl font-bold text-white sm:text-3xl">
-            Siap lihat levelmu sekarang?
+            Mulai berlatih tanpa bingung?
           </h2>
           <p className="mt-2 text-indigo-200">
-            Ambil placement test gratis. Hasilnya langsung kamu pahami tanpa harus
-            menunggu admin.
+            Ambil placement test gratis. Penjelasan Bahasa Indonesia dan Coach AI
+            bantu kamu berlatih tanpa bingung.
           </p>
           <a
             href="#tes"
@@ -270,8 +292,7 @@ export default function Home() {
 
       {/* Footer */}
       <footer className="border-t border-slate-200 py-6 text-center text-sm text-slate-500">
-        STOEFL — prototype adaptif untuk persiapan TOEFL ITP. Ini estimasi, bukan
-        jaminan hasil tes resmi.
+        STOEFL adalah alat latihan, bukan penyelenggara tes resmi dan tidak menerbitkan sertifikat. Skor hanya estimasi.
       </footer>
     </div>
   );
