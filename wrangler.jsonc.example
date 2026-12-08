@@ -1,0 +1,25 @@
+{
+  // Salin file ini menjadi `wrangler.jsonc` (tidak di-commit) lalu isi
+  // `database_id` dari output `npx wrangler d1 create savemoney-db`.
+  // `wrangler.jsonc` diabaikan git supaya ID database tidak masuk repo.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "savemoney",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-12-04",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "observability": {
+    "enabled": true
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "savemoney-db",
+      "database_id": "<database_id dari wrangler d1 create>",
+      "migrations_dir": "migrations"
+    }
+  ]
+}
