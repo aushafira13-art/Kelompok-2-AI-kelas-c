@@ -18,6 +18,8 @@
     "db:studio": "prisma studio",
     "preview": "npm run build:worker && opennextjs-cloudflare preview",
     "preview:only": "opennextjs-cloudflare preview",
+    "preview:smoke": "node scripts/preview-smoke.mjs",
+    "preview:write-test": "node scripts/preview-write-test.mjs",
     "build:worker": "node scripts/build-worker.mjs",
     "deploy": "npm run build:worker && opennextjs-cloudflare deploy",
     "cf-typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts",

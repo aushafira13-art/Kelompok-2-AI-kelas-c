@@ -180,6 +180,18 @@ npm run preview        # build ulang lalu workerd di http://localhost:8787
 npm run preview:only   # pakai .open-next yang sudah ada
 ```
 
+Uji preview tanpa browser (jalankan saat `preview`/`preview:only` hidup):
+
+```bash
+npm run preview:smoke       # login 5 akun demo + buka 24 halaman, cek status 200
+npm run preview:write-test  # daftar 1 akun sekali pakai, cek redirect /onboarding
+```
+
+`preview:smoke` hanya memakai HTTP (fetch) ke `http://localhost:8787`; tidak
+membuka browser. Skrip ini keluar dengan kode 1 kalau ada halaman gagal.
+`preview:write-test` menambah satu baris `User` di D1 lokal — kembalikan data
+demo dengan `npm run db:seed:local` kalau ingin bersih lagi.
+
 Deploy sungguhan (butuh akun Cloudflare, tidak dijalankan otomatis): lihat
 `DEPLOY-CLOUDFLARE.md`.
 
