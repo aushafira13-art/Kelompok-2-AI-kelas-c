@@ -106,13 +106,9 @@ export default async function LandingPage() {
                   href="/login"
                   className={buttonClasses({ variant: "outline", size: "lg", className: "w-full sm:w-auto" })}
                 >
-                  Masuk ke akun demo
+                  Masuk
                 </Link>
               </div>
-              <p className="mt-3 text-xs text-muted">
-                Akun demo: <span className="font-medium text-ink">demo@savemoney.id</span> ·{" "}
-                <span className="font-medium text-ink">demo1234</span>
-              </p>
             </div>
 
             <div className="animate-rise" aria-hidden="true">

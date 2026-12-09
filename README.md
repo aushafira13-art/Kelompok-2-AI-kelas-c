@@ -159,8 +159,12 @@ Perintah satu per satu, kalau ingin menjalankan sendiri:
 npm run db:migrate:local   # terapkan migrations/*.sql ke D1 lokal
 npm run db:seed:all        # isi prisma/dev.db (SQLite) dengan 5 akun demo
 node scripts/dump-seed-sql.mjs            # dev.db → .wrangler/seed-demo.sql
-npx wrangler d1 execute savemoney-db --local --file=.wrangler/seed-demo.sql
+node scripts/seed-d1.mjs                  # terapkan seed ke D1 lokal
 ```
+
+`scripts/seed-d1.mjs` menolak target remote kecuali diberi `--remote --allow-remote`
+(seed menghapus lalu mengisi ulang tabel, jadi jangan sampai kena D1 produksi
+karena salah salin perintah).
 
 Akun demo (kata sandi `demo1234`):
 

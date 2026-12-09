@@ -28,14 +28,6 @@ export default async function LoginPage({
       </div>
 
       <AuthForm mode="login" nextPath={next} />
-
-      <div className="mt-6 rounded-xl border border-line bg-surface-2/60 px-4 py-3 text-xs text-muted">
-        <p className="font-semibold text-ink">Mau coba dulu?</p>
-        <p className="mt-1">
-          Email <span className="font-medium text-ink">demo@savemoney.id</span> · password{" "}
-          <span className="font-medium text-ink">demo1234</span>
-        </p>
-      </div>
     </>
   );
 }

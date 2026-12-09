@@ -78,7 +78,7 @@ export function OnboardingForm({
       {mode === "pedagang" ? (
         <div className="space-y-4">
           <Field label="Nama usaha" htmlFor="businessName" error={state?.fieldErrors?.businessName}>
-            <Input id="businessName" name="businessName" placeholder="Warung Bu Aul" maxLength={80} />
+            <Input id="businessName" name="businessName" placeholder="Warung Bu Sari" maxLength={80} />
           </Field>
 
           <Field

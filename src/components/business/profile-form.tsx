@@ -25,7 +25,7 @@ export function BusinessProfileForm({ values }: { values: BusinessProfileValues 
   return (
     <form action={formAction} className="mt-3 space-y-3" noValidate>
       <Field label="Nama usaha" htmlFor="businessName" error={state?.fieldErrors?.name}>
-        <Input id="businessName" name="name" defaultValue={values.name} placeholder="Warung Bu Aul" />
+        <Input id="businessName" name="name" defaultValue={values.name} placeholder="Warung Bu Sari" />
       </Field>
       <div className="grid gap-3 sm:grid-cols-2">
         <Field label="Kontak / WhatsApp" htmlFor="businessContact" error={state?.fieldErrors?.contact}>
@@ -49,7 +49,7 @@ export function BusinessProfileForm({ values }: { values: BusinessProfileValues 
       <Field
         label="Label QRIS"
         htmlFor="businessQris"
-        hint="Tulis keterangan singkat, mis. “QRIS Warung Bu Aul”. Tidak perlu unggah gambar."
+        hint="Tulis keterangan singkat, mis. “QRIS Warung Bu Sari”. Tidak perlu unggah gambar."
         error={state?.fieldErrors?.qrisLabel}
       >
         <Input id="businessQris" name="qrisLabel" defaultValue={values.qrisLabel} />

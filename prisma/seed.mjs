@@ -128,16 +128,16 @@ const SCENARIOS = {
  * laundry, makanan/pre-order). Semua memakai kata sandi `demo1234`.
  */
 const ACCOUNTS = {
-  demo: { email: "demo@savemoney.id", name: "Aulia", mode: "mahasiswa", businessType: "lainnya" },
+  demo: { email: "demo@savemoney.id", name: "Budi Santoso", mode: "mahasiswa", businessType: "lainnya" },
   mahasiswa: {
     email: "mahasiswa@savemoney.id",
-    name: "Aulia Mahasiswa",
+    name: "Budi Santoso",
     mode: "mahasiswa",
     businessType: "lainnya",
   },
-  warung: { email: "warung@savemoney.id", name: "Bu Aulia", mode: "pedagang", businessType: "warung" },
-  laundry: { email: "laundry@savemoney.id", name: "Bu Aulia", mode: "pedagang", businessType: "laundry" },
-  makanan: { email: "makanan@savemoney.id", name: "Bu Aulia", mode: "pedagang", businessType: "makanan" },
+  warung: { email: "warung@savemoney.id", name: "Bu Sari", mode: "pedagang", businessType: "warung" },
+  laundry: { email: "laundry@savemoney.id", name: "Bu Sari", mode: "pedagang", businessType: "laundry" },
+  makanan: { email: "makanan@savemoney.id", name: "Bu Sari", mode: "pedagang", businessType: "makanan" },
 };
 
 function parseAccount(argv) {
@@ -640,7 +640,7 @@ async function main() {
       paymentInfo: JSON.stringify({
         bankName: "BCA",
         accountNumber: "1234567890",
-        accountHolder: "Aulia",
+        accountHolder: "Budi Santoso",
         ewalletName: "GoPay",
         ewalletNumber: "081234567890",
       }),
@@ -676,7 +676,7 @@ main()
  */
 const BUSINESS_SEEDS = {
   warung: {
-    name: "Warung Bu Aul",
+    name: "Warung Bu Sari",
     products: [
       { name: "Beras 1 kg", kind: "product", price: 13_000, cost: 11_000, unit: "kg", trackStock: true, minStock: 10 },
       { name: "Minyak goreng 1 L", kind: "product", price: 18_000, cost: 15_000, unit: "botol", trackStock: true, minStock: 6 },
@@ -778,7 +778,7 @@ async function seedBusiness(user, random, businessType) {
       address: "Jl. Melati No. 12, Bandung",
       bankName: "BCA",
       accountNumber: "1234567890",
-      accountHolder: "Aulia",
+      accountHolder: "Budi Santoso",
       qrisLabel: `QRIS ${seed.name}`,
     },
   });

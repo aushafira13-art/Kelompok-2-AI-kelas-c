@@ -15,7 +15,7 @@ aturan kata kunci dan menampilkan pesan ramah.
    ```
 2. Restart `npm run dev` (server lama memegang env lama).
 3. Buka `/pengaturan`, cek kartu **Layanan AI** berubah jadi "terhubung" (tombol tes mengembalikan OK).
-4. Login `demo@savemoney.id / demo1234`.
+4. Login memakai akun demo lokal (lihat tabel akun di `README.md`; kredensial tidak ditampilkan di UI).
 
 Catatan biaya: setiap uji teks mengirim ±1 kalimat + daftar kategori (slug & nama saja). Uji struk
 mengirim satu gambar JPEG yang sudah dikompres di klien (maks ±900 KB base64, sisi terpanjang 1400 px).

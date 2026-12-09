@@ -104,12 +104,12 @@ describe("nota", () => {
   it("teks nota memuat item, total, dan info pembayaran", () => {
     const text = receiptText({
       business: {
-        name: "Warung Bu Aul",
+        name: "Warung Bu Sari",
         address: "Jl. Melati 3",
         bankName: "BCA",
         accountNumber: "1234567890",
-        accountHolder: "Aulia",
-        qrisLabel: "QRIS Warung Bu Aul",
+        accountHolder: "Budi Santoso",
+        qrisLabel: "QRIS Warung Bu Sari",
       },
       code: "WRG-20261204-001",
       date: new Date("2026-12-04T03:00:00.000Z"),
@@ -125,13 +125,13 @@ describe("nota", () => {
     expect(text).toContain("Kopi 2 pcs x Rp 10.000 = Rp 20.000");
     expect(text).toContain("Diskon: -Rp 2.000");
     expect(text).toContain("Sisa: Rp 8.000");
-    expect(text).toContain("BCA 1234567890 a.n. Aulia");
-    expect(text).toContain("QRIS Warung Bu Aul");
+    expect(text).toContain("BCA 1234567890 a.n. Budi Santoso");
+    expect(text).toContain("QRIS Warung Bu Sari");
   });
 
   it("pesan kasbon dan cucian siap bernada sopan", () => {
     const kasbon = kasbonReminderText({
-      businessName: "Warung Bu Aul",
+      businessName: "Warung Bu Sari",
       customerName: "Bagas",
       amount: 45_000,
       code: "WRG-20261204-003",

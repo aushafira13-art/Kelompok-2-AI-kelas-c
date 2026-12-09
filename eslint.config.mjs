@@ -12,6 +12,10 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Hasil build & state lokal (bisa puluhan MB; jangan dilint).
+    ".open-next/**",
+    ".wrangler/**",
+    "coverage/**",
   ]),
 ]);
 

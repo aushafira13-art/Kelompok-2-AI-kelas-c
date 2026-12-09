@@ -60,13 +60,9 @@ function PasswordInput({
 export function AuthForm({
   mode,
   nextPath,
-  demoEmail,
-  demoPassword,
 }: {
   mode: "login" | "register";
   nextPath?: string;
-  demoEmail?: string;
-  demoPassword?: string;
 }) {
   const action = mode === "login" ? loginAction : registerAction;
   const [state, formAction, pending] = useActionState<AuthFormState, FormData>(
@@ -98,7 +94,7 @@ export function AuthForm({
             required
             minLength={2}
             maxLength={60}
-            placeholder="Mis. Aulia"
+            placeholder="Budi Santoso"
             defaultValue={state?.values?.name}
             aria-invalid={state?.fieldErrors?.name ? true : undefined}
           />
@@ -113,8 +109,8 @@ export function AuthForm({
           inputMode="email"
           autoComplete="email"
           required
-          placeholder="nama@email.com"
-          defaultValue={state?.values?.email ?? (isLogin ? demoEmail : undefined)}
+          placeholder="nama@contoh.com"
+          defaultValue={state?.values?.email}
           aria-invalid={state?.fieldErrors?.email ? true : undefined}
         />
       </Field>
@@ -130,7 +126,6 @@ export function AuthForm({
           name="password"
           autoComplete={isLogin ? "current-password" : "new-password"}
           error={state?.fieldErrors?.password}
-          defaultValue={isLogin ? demoPassword : undefined}
         />
       </Field>
 
