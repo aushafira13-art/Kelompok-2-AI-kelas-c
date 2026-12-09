@@ -140,6 +140,49 @@ Seed usaha mengisi 12 hari transaksi, produk + stok awal, pelanggan, pengeluaran
 dan satu tutup kasir. Untuk laundry, pesanan tersebar di status diterima,
 diproses, dan siap diambil supaya alur bisa dicoba.
 
+## Deploy Cloudflare (D1) — lokal
+
+Folder ini adalah salinan deploy. Database aplikasi adalah D1, bukan SQLite,
+jadi `npm run dev` tidak dipakai di sini; pakai `preview` (workerd lokal).
+
+Persiapan sekali:
+
+```bash
+cp wrangler.jsonc.example wrangler.jsonc   # isi database_id (lokal: bebas)
+cp .dev.vars.example .dev.vars             # isi SESSION_SECRET 32+ karakter
+npm run db:seed:local                      # migrasi + 5 akun demo ke D1 lokal
+```
+
+Perintah satu per satu, kalau ingin menjalankan sendiri:
+
+```bash
+npm run db:migrate:local   # terapkan migrations/*.sql ke D1 lokal
+npm run db:seed:all        # isi prisma/dev.db (SQLite) dengan 5 akun demo
+node scripts/dump-seed-sql.mjs            # dev.db → .wrangler/seed-demo.sql
+npx wrangler d1 execute savemoney-db --local --file=.wrangler/seed-demo.sql
+```
+
+Akun demo (kata sandi `demo1234`):
+
+| Email | Peran |
+|---|---|
+| `demo@savemoney.id` | mahasiswa, data lengkap |
+| `mahasiswa@savemoney.id` | mahasiswa, anggaran acara + split bill |
+| `warung@savemoney.id` | pedagang warung |
+| `laundry@savemoney.id` | pedagang laundry |
+| `makanan@savemoney.id` | pedagang makanan (pre-order) |
+
+Build dan pratinjau:
+
+```bash
+npm run build:worker   # next build + bundling OpenNext → .open-next/worker.js
+npm run preview        # build ulang lalu workerd di http://localhost:8787
+npm run preview:only   # pakai .open-next yang sudah ada
+```
+
+Deploy sungguhan (butuh akun Cloudflare, tidak dijalankan otomatis): lihat
+`DEPLOY-CLOUDFLARE.md`.
+
 ## Prediksi uang saku & peringatan dini
 
 Semua angka dihitung di `src/lib/forecast` — fungsi murni tanpa Prisma dan tanpa

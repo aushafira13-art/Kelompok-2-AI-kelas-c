@@ -122,6 +122,33 @@ const SCENARIOS = {
   },
 };
 
+/**
+ * Akun demo. Satu akun per peran supaya semua alur bisa dicoba tanpa mendaftar:
+ * mahasiswa (fitur personal + anggaran acara) dan tiga jenis usaha (warung,
+ * laundry, makanan/pre-order). Semua memakai kata sandi `demo1234`.
+ */
+const ACCOUNTS = {
+  demo: { email: "demo@savemoney.id", name: "Aulia", mode: "mahasiswa", businessType: "lainnya" },
+  mahasiswa: {
+    email: "mahasiswa@savemoney.id",
+    name: "Aulia Mahasiswa",
+    mode: "mahasiswa",
+    businessType: "lainnya",
+  },
+  warung: { email: "warung@savemoney.id", name: "Bu Aulia", mode: "pedagang", businessType: "warung" },
+  laundry: { email: "laundry@savemoney.id", name: "Bu Aulia", mode: "pedagang", businessType: "laundry" },
+  makanan: { email: "makanan@savemoney.id", name: "Bu Aulia", mode: "pedagang", businessType: "makanan" },
+};
+
+function parseAccount(argv) {
+  const fromFlag =
+    argv.find((arg) => arg.startsWith("--akun=")) ?? argv.find((arg) => arg.startsWith("--account="));
+  if (fromFlag) return fromFlag.split("=")[1];
+  const index = argv.findIndex((arg) => arg === "--akun" || arg === "--account");
+  if (index >= 0 && argv[index + 1]) return argv[index + 1];
+  return process.env.SEED_ACCOUNT ?? "demo";
+}
+
 function parseScenario(argv) {
   const fromFlag = argv.find((arg) => arg.startsWith("--scenario="));
   if (fromFlag) return fromFlag.split("=")[1];
@@ -131,7 +158,15 @@ function parseScenario(argv) {
 }
 
 const scenarioName = parseScenario(process.argv.slice(2));
-const businessType = parseBusinessType(process.argv.slice(2));
+const accountName = parseAccount(process.argv.slice(2));
+const account = ACCOUNTS[accountName];
+if (!account) {
+  console.error(`Akun demo "${accountName}" tidak dikenal.`);
+  console.error(`Pilihan: ${Object.keys(ACCOUNTS).join(", ")}`);
+  process.exit(1);
+}
+const businessType =
+  account.mode === "pedagang" ? account.businessType : parseBusinessType(process.argv.slice(2));
 const scenario = SCENARIOS[scenarioName];
 if (!scenario) {
   console.error(`Kondisi demo "${scenarioName}" tidak dikenal.`);
@@ -281,7 +316,7 @@ async function main() {
 
   const passwordHash = await hashPassword("demo1234");
   const existing = await prisma.user.findUnique({
-    where: { email: "demo@savemoney.id" },
+    where: { email: account.email },
     select: { id: true },
   });
   if (existing) {
@@ -290,11 +325,13 @@ async function main() {
 
   const user = await prisma.user.create({
     data: {
-      email: "demo@savemoney.id",
-      name: "Aulia",
+      email: account.email,
+      name: account.name,
       passwordHash,
       monthlyIncome,
       incomeDay: 1,
+      mode: account.mode,
+      businessType: account.businessType,
       onboardedAt: new Date(),
       settings: {
         create: { aiConsent: false, smallExpenseReminder: true, reminderTime: "20:00" },
@@ -611,10 +648,12 @@ async function main() {
   });
 
   const remaining = monthlyIncome + extraIncome - monthSpent;
-  await seedBusiness(user, random, businessType);
+  if (account.mode === "pedagang") {
+    await seedBusiness(user, random, businessType);
+  }
 
-  console.log(`Seed selesai — kondisi demo: ${scenarioName.toUpperCase()}`);
-  console.log(`Akun demo: demo@savemoney.id / demo1234`);
+  console.log(`Seed selesai — akun: ${accountName} (${account.mode}) · kondisi: ${scenarioName.toUpperCase()}`);
+  console.log(`Akun demo: ${account.email} / demo1234`);
   console.log(`${rows.length} transaksi (100 hari), pengeluaran bulan ini Rp ${monthSpent.toLocaleString("id-ID")}`);
   console.log(`Uang saku Rp ${monthlyIncome.toLocaleString("id-ID")} · sisa Rp ${remaining.toLocaleString("id-ID")}`);
   console.log(`Anggaran makan Rp ${budgets[0][1].toLocaleString("id-ID")} · terpakai Rp ${makanSpent.toLocaleString("id-ID")}`);
