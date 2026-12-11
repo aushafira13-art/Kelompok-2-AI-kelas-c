@@ -2,6 +2,28 @@
 
 import { useEffect, useState } from 'react';
 import { questions } from '../src/lib/questions';
+import { PLANS } from '../src/lib/plans';
+import { getCurrentUser } from '../src/lib/sessionSync';
+
+const pricingPlans = ['free', 'pro', 'sprint'].map((key) => ({
+  key,
+  plan: PLANS[key],
+}));
+
+function formatPrice(price) {
+  return price === 0 ? 'Rp0' : `Rp${price.toLocaleString('id-ID')}`;
+}
+
+function pricingFeatures(plan) {
+  return [
+    `Latihan harian ${
+      plan.practicePerDay === null ? 'tanpa batas' : `${plan.practicePerDay} soal/hari`
+    }`,
+    `Penjelasan AI ${plan.explainPerDay} per hari`,
+    `Listening ${plan.listening === 'full' ? 'seluruh set' : '1 set contoh'}`,
+    `Coach AI ${plan.coachPerDay} pesan per hari`,
+  ];
+}
 
 function getScoreRange(source) {
   if (!source || typeof source !== 'object') return null;
@@ -19,6 +41,7 @@ function getScoreRange(source) {
 
 export default function Home() {
   const [progress, setProgress] = useState(null);
+  const [user, setUser] = useState(null);
   const structureCount = questions.filter((q) => q.section === 'structure').length;
   const readingCount = questions.filter((q) => q.section === 'reading').length;
 
@@ -60,6 +83,22 @@ export default function Home() {
     }
 
     loadProgress();
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+
+    getCurrentUser()
+      .then((data) => {
+        if (active) setUser(data);
+      })
+      .catch(() => {
+        if (active) setUser(null);
+      });
 
     return () => {
       active = false;
@@ -172,6 +211,92 @@ export default function Home() {
                 Mulai latihan
               </button>
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Pilih paket */}
+      <section className="bg-white py-12 sm:py-16">
+        <div className="mx-auto max-w-6xl px-6">
+          <div className="text-center">
+            <h2 className="text-2xl font-bold text-slate-900 sm:text-3xl">Pilih paket</h2>
+            <p className="mt-2 text-sm text-slate-600 sm:text-base">
+              Mulai gratis, upgrade kapan saja.
+            </p>
+          </div>
+
+          <div className="mt-8 grid gap-5 md:grid-cols-3">
+            {pricingPlans.map((item) => {
+              const plan = item.plan;
+              const isSprint = item.key === 'sprint';
+              const href =
+                item.key === 'free'
+                  ? '/placement'
+                  : user
+                    ? `/bayar?paket=${item.key}`
+                    : '/login';
+
+              return (
+                <div
+                  key={item.key}
+                  className={`relative flex flex-col rounded-2xl border bg-white p-6 shadow-sm ${
+                    isSprint
+                      ? 'border-indigo-300 ring-1 ring-indigo-200'
+                      : 'border-slate-200'
+                  }`}
+                >
+                  {isSprint && (
+                    <span className="absolute -top-3 left-6 rounded-full bg-indigo-600 px-3 py-1 text-xs font-semibold text-white">
+                      Paling lengkap
+                    </span>
+                  )}
+
+                  <h3 className="text-lg font-semibold text-slate-900">
+                    {plan.name}
+                  </h3>
+                  <p className="mt-3 text-2xl font-extrabold text-indigo-600">
+                    {formatPrice(plan.price)}
+                  </p>
+
+                  <ul className="mt-4 space-y-2 text-sm text-slate-600">
+                    {pricingFeatures(plan).map((feature) => (
+                      <li key={feature} className="flex gap-2">
+                        <span className="text-indigo-600">•</span>
+                        <span>{feature}</span>
+                      </li>
+                    ))}
+                  </ul>
+
+                  <a
+                    href={href}
+                    className={`mt-5 block rounded-xl px-4 py-2.5 text-center text-sm font-semibold text-white transition ${
+                      item.key === 'free'
+                        ? 'bg-slate-900 hover:bg-slate-800'
+                        : 'bg-indigo-600 hover:bg-indigo-700'
+                    }`}
+                  >
+                    {item.key === 'free'
+                      ? 'Coba Placement Test'
+                      : item.key === 'pro'
+                        ? 'Pilih Pro'
+                        : 'Pilih Sprint'}
+                  </a>
+                </div>
+              );
+            })}
+          </div>
+
+          <p className="mt-4 text-center text-xs text-slate-500">
+            MODE DEMO, belum ada pembayaran sungguhan
+          </p>
+
+          <div className="mt-4 text-center">
+            <a
+              href="/harga"
+              className="text-sm font-semibold text-indigo-700 underline transition hover:text-indigo-800"
+            >
+              Bandingkan semua fitur
+            </a>
           </div>
         </div>
       </section>
