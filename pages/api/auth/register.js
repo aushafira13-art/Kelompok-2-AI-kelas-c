@@ -37,7 +37,7 @@ export default async function handler(req, res) {
       },
     });
 
-    issueSession(res, user);
+    await issueSession(res, user);
 
     return res.status(201).json(publicUser(user));
   } catch (err) {

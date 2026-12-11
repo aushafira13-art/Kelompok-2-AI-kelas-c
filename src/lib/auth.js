@@ -1,4 +1,4 @@
-import jwt from 'jsonwebtoken';
+import { SignJWT, jwtVerify } from 'jose';
 import { prisma } from './prisma';
 
 export { isPremium } from './plans';
@@ -39,10 +39,12 @@ export function setTokenCookie(res, token) {
   res.setHeader('Set-Cookie', parts.join('; '));
 }
 
-export function issueSession(res, user) {
-  const token = jwt.sign({ id: user.id }, process.env.JWT_SECRET, {
-    expiresIn: '7d',
-  });
+export async function issueSession(res, user) {
+  const token = await new SignJWT({ id: user.id })
+    .setProtectedHeader({ alg: 'HS256' })
+    .setIssuedAt()
+    .setExpirationTime('7d')
+    .sign(new TextEncoder().encode(process.env.JWT_SECRET));
   setTokenCookie(res, token);
 }
 
@@ -76,7 +78,10 @@ export async function getUserFromRequest(req) {
     const token = getToken(req);
     if (!token) return null;
 
-    const payload = jwt.verify(token, process.env.JWT_SECRET);
+    const { payload } = await jwtVerify(
+      token,
+      new TextEncoder().encode(process.env.JWT_SECRET),
+    );
     if (!payload || !payload.id) return null;
 
     return await prisma.user.findUnique({

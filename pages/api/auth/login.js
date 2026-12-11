@@ -30,7 +30,7 @@ export default async function handler(req, res) {
       return res.status(401).json({ error: 'Email atau password salah' });
     }
 
-    issueSession(res, user);
+    await issueSession(res, user);
 
     return res.status(200).json(publicUser(user));
   } catch (err) {
