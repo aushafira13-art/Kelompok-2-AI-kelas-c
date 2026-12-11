@@ -2,10 +2,10 @@ import { questions } from '../../src/lib/questions';
 import { generateText } from '../../src/lib/gemini';
 import { prisma } from '../../src/lib/prisma';
 import { getUserFromRequest } from '../../src/lib/auth';
-import { isPremium } from '../../src/lib/plans';
+import { PLANS, getPlanKey } from '../../src/lib/plans';
 
-const COACH_FREE_LIMIT = 5;
-const COACH_PREMIUM_LIMIT = 50;
+const COACH_LIMIT_MESSAGE =
+  'Batas pesan Coach AI paket kamu hari ini tercapai. Coach AI penuh tersedia di paket Sprint (mode demo).';
 const RATE_LIMIT_MAX = 10;
 const RATE_LIMIT_WINDOW_MS = 60 * 1000;
 const MAX_MESSAGES = 6;
@@ -314,10 +314,6 @@ function buildCoachFallback(summary) {
   return `Maaf, Coach AI sedang tidak bisa menjawab saat ini karena kuota atau gangguan server. Sebagai latihan, fokuslah pada topik terlemah Anda: ${topic}. Coba tulis satu kalimat contoh dengan pola itu, periksa aturan grammarnya, dan catat satu kata baru setiap hari.`;
 }
 
-function coachLimitMessage(limit) {
-  return `Batas harian Coach AI (${limit} pesan) telah tercapai. Upgrade ke paket lebih tinggi (mode demo) atau coba lagi besok.`;
-}
-
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Method not allowed' });
@@ -370,18 +366,17 @@ export default async function handler(req, res) {
   }
 
   const user = await getUserFromRequest(req);
-  const premium = Boolean(user && isPremium(user));
   const date = todayString();
 
   if (user) {
-    const limit = premium ? COACH_PREMIUM_LIMIT : COACH_FREE_LIMIT;
+    const limit = PLANS[getPlanKey(user)].coachPerDay;
     const usage = await prisma.aiUsage.findUnique({
       where: { userId_date_kind: { userId: user.id, date, kind: 'coach' } },
       select: { count: true },
     });
 
     if (usage && usage.count >= limit) {
-      return res.status(429).json({ error: coachLimitMessage(limit) });
+      return res.status(429).json({ error: COACH_LIMIT_MESSAGE });
     }
   }
 

@@ -161,6 +161,9 @@ export default function Home() {
               <p className="mt-2 text-sm text-slate-600">
                 Audio dan pemahaman mendengarkan.
               </p>
+              <p className="mt-2 text-xs text-slate-500">
+                1 set contoh gratis, lengkap di Sprint
+              </p>
               <button
                 type="button"
                 disabled
@@ -196,6 +199,9 @@ export default function Home() {
               <h3 className="text-lg font-semibold text-slate-900">Coach AI</h3>
               <p className="mt-2 text-sm text-slate-600">
                 Tanya apa saja soal belajar TOEFL.
+              </p>
+              <p className="mt-2 text-xs text-slate-500">
+                3 pesan gratis per hari, penuh di Sprint
               </p>
               <a
                 href="/coach"

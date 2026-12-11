@@ -3,11 +3,10 @@ import { useEffect, useState } from 'react';
 import { questions } from '../src/lib/questions';
 import { updateTheta, thetaToToeflScore } from '../src/lib/adaptive';
 import { getCurrentUser, saveSession } from '../src/lib/sessionSync';
-import { isPremium } from '../src/lib/plans';
+import { PLANS, getPlanKey } from '../src/lib/plans';
 import AiExplanation from '../src/components/AiExplanation';
 
 const SESSION_SIZE = 10;
-const DAILY_LIMIT = 10;
 const POOL = questions.filter((q) => q.section === 'structure' || q.section === 'reading');
 
 function ymd(d) {
@@ -76,23 +75,28 @@ export default function Latihan() {
       .then((currentUser) => {
         if (!active) return;
 
-        const isPremiumUser = Boolean(isPremium(currentUser));
-        setPremium(isPremiumUser);
+        const planKey = getPlanKey(currentUser);
+                const plan = PLANS[planKey];
+                const isFree = planKey === 'free';
+                setPremium(!isFree);
 
-        const today = ymd(new Date());
-        const result = readJSON('stoefl_result', null);
-        const startTheta =
-          result && typeof result.theta === 'number' ? result.theta : 0;
-        const daily = readJSON('stoefl_daily', { tanggal: today, jumlah: 0 });
-        const used =
-          !isPremiumUser &&
-          daily &&
-          daily.tanggal === today &&
-          Number.isFinite(daily.jumlah)
-            ? daily.jumlah
-            : 0;
-        const limit = isPremiumUser ? Number.MAX_SAFE_INTEGER : DAILY_LIMIT;
-        const remaining = limit - used;
+                const today = ymd(new Date());
+                const result = readJSON('stoefl_result', null);
+                const startTheta =
+                  result && typeof result.theta === 'number' ? result.theta : 0;
+                const daily = readJSON('stoefl_daily', { tanggal: today, jumlah: 0 });
+                const used =
+                  !isFree &&
+                  daily &&
+                  daily.tanggal === today &&
+                  Number.isFinite(daily.jumlah)
+                    ? daily.jumlah
+                    : 0;
+                const limit =
+                  plan.practicePerDay === null
+                    ? Number.MAX_SAFE_INTEGER
+                    : plan.practicePerDay;
+                const remaining = limit - used;
 
         setTheta(startTheta);
 

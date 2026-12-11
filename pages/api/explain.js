@@ -2,13 +2,14 @@ import { questions } from '../../src/lib/questions';
 import { generateText } from '../../src/lib/gemini';
 import { prisma } from '../../src/lib/prisma';
 import { getUserFromRequest } from '../../src/lib/auth';
-import { isPremium } from '../../src/lib/plans';
+import { PLANS, getPlanKey } from '../../src/lib/plans';
 
-const AI_DAILY_LIMIT = 3;
 const RATE_LIMIT_MAX = 10;
 const RATE_LIMIT_WINDOW_MS = 60 * 1000;
-const UPGRADE_MESSAGE =
-  'Batas harian penjelasan AI untuk paket Gratis adalah 3 per hari. Upgrade ke Pro (mode demo) untuk akses tanpa batas.';
+
+function explainLimitMessage(limit) {
+  return `Batas harian penjelasan AI paket Anda adalah ${limit} per hari. Upgrade ke paket lebih tinggi (mode demo) untuk akses lebih banyak.`;
+}
 
 const explanationCache = new Map();
 const rateLimitStore = new Map();
@@ -146,10 +147,10 @@ export default async function handler(req, res) {
   }
 
   const user = await getUserFromRequest(req);
-  const premium = Boolean(user && isPremium(user));
+  const limit = PLANS[getPlanKey(user)].explainPerDay;
   const date = todayString();
 
-  if (user && !premium) {
+  if (user) {
     const usage = await prisma.aiUsage.findUnique({
       where: {
         userId_date_kind: { userId: user.id, date, kind: 'explain' },
@@ -157,8 +158,8 @@ export default async function handler(req, res) {
       select: { count: true },
     });
 
-    if (usage && usage.count >= AI_DAILY_LIMIT) {
-      return res.status(429).json({ error: UPGRADE_MESSAGE });
+    if (usage && usage.count >= limit) {
+      return res.status(429).json({ error: explainLimitMessage(limit) });
     }
   }
 
@@ -166,7 +167,7 @@ export default async function handler(req, res) {
   const cached = explanationCache.get(cacheKey);
 
   if (cached) {
-    if (user && !premium) {
+    if (user) {
       await incrementUsage(user.id, date);
     }
 
@@ -202,7 +203,7 @@ export default async function handler(req, res) {
     };
   }
 
-  if (user && !premium) {
+  if (user) {
     await incrementUsage(user.id, date);
   }
 

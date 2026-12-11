@@ -2,6 +2,8 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { listeningSets } from '../src/lib/listening';
+import { getCurrentUser } from '../src/lib/sessionSync';
+import { PLANS, getPlanKey } from '../src/lib/plans';
 
 const STORAGE_KEY = 'stoefl_listening';
 const VOICE_KEY = 'stoefl_voice';
@@ -104,6 +106,7 @@ function pickVoice(set, speaker, voices, selectedVoiceURI) {
 
 export default function ListeningPage() {
   const [filter, setFilter] = useState('all');
+  const [planKey, setPlanKey] = useState('free');
   const [results, setResults] = useState([]);
   const [selectedSetId, setSelectedSetId] = useState(null);
   const [mode, setMode] = useState(null);
@@ -161,6 +164,9 @@ export default function ListeningPage() {
   const isTest = mode === 'test';
   const playLimitReached = isTest && playCount >= 2 && !isPaused;
   const bestForSelected = selectedSet ? getBestResult(selectedSet.id, results) : null;
+  const sampleCount = PLANS[planKey].listeningSampleCount;
+  const isSetLocked = (set) =>
+    planKey !== 'sprint' && listeningSets.indexOf(set) >= sampleCount;
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -210,6 +216,22 @@ export default function ListeningPage() {
     } catch {
       setResults([]);
     }
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+
+    getCurrentUser()
+      .then((currentUser) => {
+        if (active) setPlanKey(getPlanKey(currentUser));
+      })
+      .catch(() => {
+        if (active) setPlanKey('free');
+      });
+
+    return () => {
+      active = false;
+    };
   }, []);
 
   const speakAtIndex = (index) => {
@@ -359,6 +381,7 @@ export default function ListeningPage() {
 
   const startPractice = (nextMode) => {
     if (!selectedSet) return;
+    if (isSetLocked(selectedSet)) return;
 
     setMode(nextMode);
     setCurrentQuestion(0);
@@ -509,6 +532,7 @@ export default function ListeningPage() {
               {filteredSets.map((set) => {
                 const best = getBestResult(set.id, results);
                 const done = Boolean(best);
+                const locked = isSetLocked(set);
 
                 return (
                   <div
@@ -546,13 +570,39 @@ export default function ListeningPage() {
                       )}
                     </div>
 
-                    <button
-                      type="button"
-                      onClick={() => setSelectedSetId(set.id)}
-                      className="mt-4 w-full rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-700"
-                    >
-                      Mulai
-                    </button>
+                    {locked ? (
+                      <a
+                        href="/harga"
+                        className="mt-4 flex w-full items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
+                      >
+                        <svg
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="2"
+                          className="h-4 w-4"
+                          aria-hidden="true"
+                        >
+                          <rect
+                            x="4"
+                            y="10"
+                            width="16"
+                            height="11"
+                            rx="2"
+                          />
+                          <path d="M8 10V7a4 4 0 0 1 8 0v3" />
+                        </svg>
+                        Khusus Sprint
+                      </a>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => setSelectedSetId(set.id)}
+                        className="mt-4 w-full rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-700"
+                      >
+                        Mulai
+                      </button>
+                    )}
                   </div>
                 );
               })}

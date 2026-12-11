@@ -1,11 +1,13 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { PLANS, getPlanKey } from '../src/lib/plans';
 import {
-  COACH_DAILY_LIMIT,
   COACH_UPGRADE_MESSAGE,
+  getCoachCount,
   getGuestCoachCount,
   getGuestCoachSummary,
+  incrementCoachCount,
   incrementGuestCoachCount,
 } from '../src/lib/coachClient';
 import { getCurrentUser } from '../src/lib/sessionSync';
@@ -29,17 +31,30 @@ export default function CoachPage() {
   const [hasStarted, setHasStarted] = useState(false);
   const [limitReached, setLimitReached] = useState(false);
   const [isGuest, setIsGuest] = useState(true);
+  const [planKey, setPlanKey] = useState('free');
+  const [usedToday, setUsedToday] = useState(0);
   const bottomRef = useRef(null);
+
+  const limit = PLANS[planKey].coachPerDay;
+  const remaining = Math.max(0, limit - usedToday);
 
   useEffect(() => {
     let active = true;
 
     getCurrentUser()
       .then((currentUser) => {
-        if (active) setIsGuest(!currentUser);
+        if (!active) return;
+        const key = getPlanKey(currentUser);
+        setPlanKey(key);
+        setIsGuest(!currentUser);
+        setUsedToday(!currentUser ? getGuestCoachCount() : getCoachCount());
       })
       .catch(() => {
-        if (active) setIsGuest(true);
+        if (active) {
+          setIsGuest(true);
+          setPlanKey('free');
+          setUsedToday(0);
+        }
       });
 
     return () => {
@@ -59,7 +74,7 @@ export default function CoachPage() {
       return;
     }
 
-    if (isGuest && getGuestCoachCount() >= COACH_DAILY_LIMIT) {
+    if (usedToday >= limit) {
       setMessages((prev) => [
         ...prev,
         { role: 'assistant', content: COACH_UPGRADE_MESSAGE },
@@ -111,7 +126,12 @@ export default function CoachPage() {
         'Maaf, saya belum bisa menjawab. Coba pertanyaan lain.';
       setMessages((prev) => [...prev, { role: 'assistant', content: reply }]);
 
-      if (isGuest) incrementGuestCoachCount();
+      if (isGuest) {
+        incrementGuestCoachCount();
+      } else {
+        incrementCoachCount();
+      }
+      setUsedToday((previous) => previous + 1);
     } catch {
       setMessages((prev) => prev.slice(0, -1));
       setInput(text);
@@ -142,12 +162,29 @@ export default function CoachPage() {
                 <p className="mt-1 text-xs text-slate-500">
                   Jawaban AI bisa keliru.
                 </p>
+                <p className="mt-1 text-xs text-slate-600">
+                  Sisa pesan Coach AI hari ini: {remaining} dari {limit}
+                </p>
               </div>
               <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-medium text-emerald-800">
                 TOEFL
               </span>
             </div>
           </header>
+
+          {planKey !== 'sprint' && (
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-indigo-100 bg-indigo-50 px-4 py-2">
+              <p className="text-xs font-medium text-indigo-900">
+                Coach AI penuh khusus paket Sprint
+              </p>
+              <a
+                href="/harga"
+                className="rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-indigo-700"
+              >
+                Lihat paket
+              </a>
+            </div>
+          )}
 
           <div className="h-[60vh] space-y-3 overflow-y-auto p-4">
             {messages.map((message, index) => (

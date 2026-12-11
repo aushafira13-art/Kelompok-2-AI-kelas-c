@@ -1,9 +1,16 @@
-const COACH_DAILY_KEY = 'stoefl_coach_daily';
+import { PLANS } from './plans';
 
-export const COACH_DAILY_LIMIT = 5;
+const COACH_DAILY_KEY = 'stoefl_coach_daily';
+const COACH_USED_KEY = 'stoefl_coach_used';
+
+export const COACH_DAILY_LIMIT = PLANS.free.coachPerDay;
 
 export const COACH_UPGRADE_MESSAGE =
-  'Batas harian Coach AI untuk Gratis/tamu adalah 5 pesan per hari. Upgrade ke Pro (mode demo) untuk akses lebih banyak.';
+  'Batas pesan Coach AI paket kamu hari ini tercapai. Coach AI penuh tersedia di paket Sprint (mode demo).';
+
+export function getCoachLimit(planKey) {
+  return PLANS[planKey]?.coachPerDay ?? PLANS.free.coachPerDay;
+}
 
 function todayString() {
   const now = new Date();
@@ -70,6 +77,30 @@ export function getGuestCoachCount() {
 export function incrementGuestCoachCount() {
   const { jumlah } = readGuestDaily();
   writeGuestDaily(jumlah + 1);
+}
+
+function readCoachDaily() {
+  const today = todayString();
+  const parsed = readJSON(COACH_USED_KEY, null);
+
+  if (parsed && parsed.tanggal === today && Number.isFinite(parsed.jumlah)) {
+    return { tanggal: today, jumlah: parsed.jumlah };
+  }
+
+  return { tanggal: today, jumlah: 0 };
+}
+
+function writeCoachDaily(jumlah) {
+  writeJSON(COACH_USED_KEY, { tanggal: todayString(), jumlah });
+}
+
+export function getCoachCount() {
+  return readCoachDaily().jumlah;
+}
+
+export function incrementCoachCount() {
+  const { jumlah } = readCoachDaily();
+  writeCoachDaily(jumlah + 1);
 }
 
 function toNumber(value) {

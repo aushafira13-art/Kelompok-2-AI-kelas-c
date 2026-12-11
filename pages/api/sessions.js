@@ -1,6 +1,6 @@
 import { prisma } from '../../src/lib/prisma';
 import { getUserFromRequest } from '../../src/lib/auth';
-import { isPremium } from '../../src/lib/plans';
+import { PLANS, getPlanKey } from '../../src/lib/plans';
 
 function todayString() {
   return new Date().toISOString().slice(0, 10);
@@ -64,7 +64,10 @@ export default async function handler(req, res) {
   const date = todayString();
 
   try {
-    if (type === 'latihan' && !isPremium(user)) {
+    const planKey = getPlanKey(user);
+    const practiceLimit = PLANS[planKey].practicePerDay;
+
+    if (type === 'latihan' && practiceLimit !== null) {
       const activity = await prisma.dailyActivity.findUnique({
         where: {
           userId_date: {
@@ -77,7 +80,7 @@ export default async function handler(req, res) {
         },
       });
 
-      if (activity && activity.questionsAnswered >= 10) {
+      if (activity && activity.questionsAnswered >= practiceLimit) {
         return res.status(403).json({ error: 'Batas harian paket Gratis' });
       }
     }
