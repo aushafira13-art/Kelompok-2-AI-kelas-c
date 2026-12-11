@@ -362,7 +362,14 @@ export default function Home() {
       {/* Footer */}
       <footer className="border-t border-slate-200 bg-white py-6">
         <div className="mx-auto max-w-5xl px-6 text-center text-sm text-slate-600">
-          STOEFL adalah alat latihan, bukan penyelenggara tes resmi dan tidak menerbitkan sertifikat. Skor hanya estimasi.
+          <p>
+            STOEFL adalah alat latihan, bukan penyelenggara tes resmi dan tidak menerbitkan sertifikat. Skor hanya estimasi.
+          </p>
+          <nav className="mt-4 flex flex-wrap items-center justify-center gap-4">
+            <a href="/syarat" className="font-medium text-indigo-700 underline transition hover:text-indigo-800">Syarat</a>
+            <a href="/privasi" className="font-medium text-indigo-700 underline transition hover:text-indigo-800">Privasi</a>
+            <a href="/kontak" className="font-medium text-indigo-700 underline transition hover:text-indigo-800">Kontak</a>
+          </nav>
         </div>
       </footer>
     </div>

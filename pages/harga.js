@@ -299,6 +299,16 @@ export default function Harga() {
           .
         </p>
       </main>
+
+      <footer className="border-t border-slate-200 bg-white py-6">
+        <div className="mx-auto max-w-6xl px-4">
+          <nav className="flex flex-wrap items-center justify-center gap-4 text-sm font-medium">
+            <a href="/syarat" className="text-indigo-700 underline transition hover:text-indigo-800">Syarat</a>
+            <a href="/privasi" className="text-indigo-700 underline transition hover:text-indigo-800">Privasi</a>
+            <a href="/kontak" className="text-indigo-700 underline transition hover:text-indigo-800">Kontak</a>
+          </nav>
+        </div>
+      </footer>
     </div>
   );
 }
