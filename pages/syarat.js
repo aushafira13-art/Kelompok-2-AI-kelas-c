@@ -1,5 +1,6 @@
 import Head from 'next/head';
 import { PLANS } from '../src/lib/plans';
+import { CONTACT_EMAIL } from '../src/lib/site';
 
 const planRows = ['free', 'pro', 'sprint'].map((key) => {
   const plan = PLANS[key];
@@ -83,7 +84,11 @@ export default function Syarat() {
               Pengembalian dana untuk produk digital
             </h2>
             <p className="mt-3 text-sm leading-relaxed text-slate-700">
-              Pengembalian dapat diajukan dalam 7 hari bila akses belum dipakai, hubungi kontak.
+              Pengembalian dapat diajukan dalam 7 hari bila akses belum dipakai, hubungi{' '}
+              <a href={`mailto:${CONTACT_EMAIL}`} className="font-medium text-indigo-700 underline">
+                {CONTACT_EMAIL}
+              </a>{' '}
+              atau halaman Kontak.
             </p>
           </section>
 
@@ -99,7 +104,11 @@ export default function Syarat() {
           <section className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
             <h2 className="text-xl font-bold text-slate-900">Perubahan dan kontak</h2>
             <p className="mt-3 text-sm leading-relaxed text-slate-700">
-              Syarat &amp; Ketentuan dapat diubah kapan saja. Pertanyaan atau permintaan pengembalian dapat dikirim melalui halaman Kontak.
+              Syarat &amp; Ketentuan dapat diubah kapan saja. Pertanyaan atau permintaan pengembalian dapat dikirim ke{' '}
+              <a href={`mailto:${CONTACT_EMAIL}`} className="font-medium text-indigo-700 underline">
+                {CONTACT_EMAIL}
+              </a>{' '}
+              atau melalui halaman Kontak.
             </p>
           </section>
         </div>

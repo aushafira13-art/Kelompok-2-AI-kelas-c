@@ -1,4 +1,5 @@
 import Head from 'next/head';
+import { CONTACT_EMAIL } from '../src/lib/site';
 
 export default function Privasi() {
   return (
@@ -56,7 +57,11 @@ export default function Privasi() {
               Penghapusan akun dan data
             </h2>
             <p className="mt-3 text-sm leading-relaxed text-slate-700">
-              Anda dapat meminta penghapusan akun dan data pribadi melalui halaman Kontak. Kami akan memproses permintaan sesuai kebijakan dan kewajiban yang berlaku.
+              Anda dapat meminta penghapusan akun dan data pribadi melalui{' '}
+              <a href={`mailto:${CONTACT_EMAIL}`} className="font-medium text-indigo-700 underline">
+                {CONTACT_EMAIL}
+              </a>{' '}
+              atau halaman Kontak. Kami akan memproses permintaan sesuai kebijakan dan kewajiban yang berlaku.
             </p>
           </section>
 

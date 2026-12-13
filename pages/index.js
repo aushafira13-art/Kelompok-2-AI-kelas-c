@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { questions } from '../src/lib/questions';
 import { PLANS } from '../src/lib/plans';
 import { getCurrentUser } from '../src/lib/sessionSync';
+import { CONTACT_EMAIL } from '../src/lib/site';
 
 const pricingPlans = ['free', 'pro', 'sprint'].map((key) => ({
   key,
@@ -370,6 +371,12 @@ export default function Home() {
             <a href="/privasi" className="font-medium text-indigo-700 underline transition hover:text-indigo-800">Privasi</a>
             <a href="/kontak" className="font-medium text-indigo-700 underline transition hover:text-indigo-800">Kontak</a>
           </nav>
+          <p className="mt-3">
+            Kontak:{' '}
+            <a href={`mailto:${CONTACT_EMAIL}`} className="font-medium text-indigo-700 underline transition hover:text-indigo-800">
+              {CONTACT_EMAIL}
+            </a>
+          </p>
         </div>
       </footer>
     </div>

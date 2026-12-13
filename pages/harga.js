@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { getCurrentUser } from '../src/lib/sessionSync';
 import { PLANS } from '../src/lib/plans';
+import { CONTACT_EMAIL } from '../src/lib/site';
 
 const planKeys = ['free', 'pro', 'sprint'];
 
@@ -307,6 +308,12 @@ export default function Harga() {
             <a href="/privasi" className="text-indigo-700 underline transition hover:text-indigo-800">Privasi</a>
             <a href="/kontak" className="text-indigo-700 underline transition hover:text-indigo-800">Kontak</a>
           </nav>
+          <p className="mt-3 text-center">
+            Kontak:{' '}
+            <a href={`mailto:${CONTACT_EMAIL}`} className="font-medium text-indigo-700 underline transition hover:text-indigo-800">
+              {CONTACT_EMAIL}
+            </a>
+          </p>
         </div>
       </footer>
     </div>

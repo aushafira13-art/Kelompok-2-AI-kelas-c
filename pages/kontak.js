@@ -1,7 +1,5 @@
 import Head from 'next/head';
-
-const contactEmail =
-  process.env.NEXT_PUBLIC_CONTACT_EMAIL || 'isi-email@contoh.com';
+import { CONTACT_EMAIL } from '../src/lib/site';
 
 export default function Kontak() {
   return (
@@ -28,10 +26,10 @@ export default function Kontak() {
         <div className="mt-6 rounded-2xl border border-indigo-100 bg-indigo-50/60 p-5 sm:p-6">
           <p className="text-sm font-semibold text-indigo-900">Email dukungan</p>
           <a
-            href={`mailto:${contactEmail}`}
+            href={`mailto:${CONTACT_EMAIL}?subject=Bantuan STOEFL`}
             className="mt-1 block break-all text-lg font-bold text-indigo-700 underline transition hover:text-indigo-800"
           >
-            {contactEmail}
+            {CONTACT_EMAIL}
           </a>
           <p className="mt-2 text-sm text-indigo-900">
             Jam balasan: 1-3 hari kerja.
@@ -51,10 +49,9 @@ export default function Kontak() {
               Hal yang bisa ditanyakan
             </h2>
             <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-relaxed text-slate-700">
-              <li>Pendaftaran, login, dan penghapusan akun.</li>
-              <li>Paket, harga, dan permintaan pengembalian dana.</li>
-              <li>Pertanyaan tentang latihan, penjelasan, atau Coach AI.</li>
-              <li>Privasi dan data pribadi Anda.</li>
+              <li>Bantuan akun.</li>
+              <li>Pengembalian dana.</li>
+              <li>Penghapusan data.</li>
             </ul>
           </section>
 
