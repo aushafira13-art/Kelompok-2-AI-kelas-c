@@ -1,6 +1,6 @@
 import bcrypt from 'bcryptjs';
-import { prisma } from '../../../src/lib/prisma';
-import { publicUser, issueSession } from '../../../src/lib/auth';
+import { prisma, hasDatabaseEnv } from '../../../src/lib/prisma';
+import { publicUser, issueSession, hasAuthEnv } from '../../../src/lib/auth';
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
@@ -23,7 +23,9 @@ export default async function handler(req, res) {
     return res.status(400).json({ error: 'Nama wajib diisi' });
   }
 
-  if (!process.env.JWT_SECRET) {
+  const authOk = hasAuthEnv();
+  const databaseOk = hasDatabaseEnv();
+  if (!authOk || !databaseOk) {
     return res.status(500).json({ error: 'Konfigurasi server tidak lengkap' });
   }
 

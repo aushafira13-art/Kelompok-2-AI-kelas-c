@@ -3,6 +3,12 @@ import { prisma } from './prisma';
 
 export { isPremium } from './plans';
 
+export function hasAuthEnv() {
+  const missing = ['JWT_SECRET'].filter((name) => !process.env[name]);
+  missing.forEach((name) => console.error(`Env kurang: ${name}`));
+  return missing.length === 0;
+}
+
 const COOKIE_NAME = 'stoefl_token';
 const COOKIE_MAX_AGE = 60 * 60 * 24 * 7; // 7 days
 
