@@ -1,5 +1,5 @@
 import { SignJWT, jwtVerify } from 'jose';
-import { createPrismaClient } from './prisma';
+import { withPrisma } from './prisma';
 
 export { isPremium } from './plans';
 
@@ -80,32 +80,33 @@ export function publicUser(user) {
 }
 
 export async function getUserFromRequest(req, prismaClient = null) {
-  const ownsClient = !prismaClient;
-  const client = prismaClient ?? (await createPrismaClient()).prisma;
+  const run = async (client) => {
+    try {
+      const token = getToken(req);
+      if (!token) return null;
 
-  try {
-    const token = getToken(req);
-    if (!token) return null;
+      const { payload } = await jwtVerify(
+        token,
+        new TextEncoder().encode(process.env.JWT_SECRET),
+      );
+      if (!payload || !payload.id) return null;
 
-    const { payload } = await jwtVerify(
-      token,
-      new TextEncoder().encode(process.env.JWT_SECRET),
-    );
-    if (!payload || !payload.id) return null;
+      return await client.user.findUnique({
+        where: { id: payload.id },
+        select: {
+          id: true,
+          email: true,
+          name: true,
+          plan: true,
+          planExpiresAt: true,
+        },
+      });
+    } catch {
+      return null;
+    }
+  };
 
-    return await client.user.findUnique({
-      where: { id: payload.id },
-      select: {
-        id: true,
-        email: true,
-        name: true,
-        plan: true,
-        planExpiresAt: true,
-      },
-    });
-  } catch {
-    return null;
-  } finally {
-    if (ownsClient) await client.$disconnect();
-  }
+  if (prismaClient) return run(prismaClient);
+
+  return withPrisma(run);
 }
