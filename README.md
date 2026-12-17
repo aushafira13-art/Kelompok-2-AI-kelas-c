@@ -89,6 +89,8 @@ Akun demo dari seed: `demo@savemoney.id` / `demo1234`.
 | `AI_API_KEY` | tidak | Kunci API. Tanpa ini aplikasi tetap jalan (mode lokal, tanpa AI). |
 | `AI_MODEL_TEXT` | tidak | Model teks untuk kategorisasi/insight/chatbot. |
 | `AI_MODEL_VISION` | tidak | Model vision untuk OCR struk. |
+| `QRIS_STATIC` | untuk langganan | Payload QRIS statis GoPay Merchant. Diisi lewat `node scripts/qris-import.mjs <gambar-di-luar-repo>`; jangan ditulis manual atau di-commit. |
+| `ADMIN_EMAILS` | untuk langganan | Daftar email admin dipisah koma (tanpa beda huruf besar/kecil). Diisi lewat `node scripts/admin-emails.mjs <email>`. |
 
 Jangan commit `.env`. Hanya `.env.example` (nama variabel, tanpa nilai asli)
 yang masuk repo.
@@ -198,6 +200,45 @@ demo dengan `npm run db:seed:local` kalau ingin bersih lagi.
 
 Deploy sungguhan (butuh akun Cloudflare, tidak dijalankan otomatis): lihat
 `DEPLOY-CLOUDFLARE.md`.
+
+## Langganan berbayar (QRIS dinamis + persetujuan admin)
+
+Fondasi langganan ada di `src/lib/payments/`:
+
+| Berkas | Isi |
+| --- | --- |
+| `qris.ts` | Parser TLV EMVCo, CRC16-CCITT (poly `0x1021`, init `0xFFFF`), ubah QRIS statis (tag 01 = `11`) jadi dinamis (tag 01 = `12`) dengan nominal di tag 54. Fungsi murni. |
+| `provider.ts` | Antarmuka `PaymentProvider` (`createPayment`, `getStatus`) + registry. Implementasi bawaan `manual-qris`; adapter lain (Midtrans/SumoPod) cukup mendaftar lewat `registerPaymentProvider`. |
+| `payments.ts` | Tagihan & persetujuan: nominal = harga paket + kode unik 101-999 (tidak bentrok dengan tagihan PENDING lain), maksimal 5 PENDING per pengguna, kedaluwarsa 30 menit, persetujuan idempoten tanpa `$transaction`. |
+| `config.ts` | Membaca `QRIS_STATIC` dan `ADMIN_EMAILS` dari environment (tidak pernah ditulis di kode/log). |
+
+Tabel `Plan`, `Subscription`, `Payment` dibuat oleh `migrations/0002_langganan.sql`,
+yang juga meng-INSERT dua paket bawaan (Pro Bulanan Rp15.000/30 hari dan Pro
+Tahunan Rp150.000/365 hari) sehingga D1 jarak jauh tidak perlu seed.
+
+Menyiapkan rahasia langganan (lokal, lewat `wrangler dev`/preview):
+
+```bash
+node scripts/qris-import.mjs "C:/path/di-luar-repo/qris.png"   # decode QR → validasi → tulis QRIS_STATIC
+node scripts/admin-emails.mjs admin@contoh.com                 # tulis ADMIN_EMAILS
+```
+
+`qris-import.mjs` menolak gambar di dalam repo, hanya mencetak panjang teks dan
+6 karakter pertama QR, serta menulis `QRIS_STATIC` ke `.dev.vars` dan
+`.qris-static.txt` (keduanya diabaikan git). Terapkan migrasi ke D1 lokal:
+
+```bash
+npm run db:migrate:local
+```
+
+Untuk D1 jarak jauh (jalankan sendiri saat siap): `npm run db:migrate:remote`,
+lalu `npx wrangler secret put QRIS_STATIC` dan `npx wrangler secret put ADMIN_EMAILS`.
+
+Persetujuan pembayaran memakai update bersyarat `PENDING → PAID` (hanya satu
+pemanggil yang berhasil), lalu membuat baris `Subscription` dengan `paymentId`
+unik dan mengisi `grantedAt`. Bila langkah perpanjangan gagal, panggil
+`approvePayment` lagi — tidak akan memperpanjang dua kali. Perpanjangan
+menyambung dari `endsAt` langganan yang masih aktif.
 
 ## Prediksi uang saku & peringatan dini
 

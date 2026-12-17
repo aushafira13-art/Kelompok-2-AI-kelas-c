@@ -52,6 +52,8 @@ model User {
   hppRecipes       HppRecipe[]
   orders           BusinessOrder[]
   eventBudgets     EventBudget[]
+  subscriptions    Subscription[]
+  payments         Payment[]
 }
 
 model UserSettings {
@@ -644,6 +646,84 @@ model EventBudgetItem {
   budget EventBudget @relation(fields: [budgetId], references: [id], onDelete: Cascade)
 
   @@index([budgetId, sortOrder])
+}
+
+/// Paket langganan berbayar. Baris paket bawaan diisi oleh migrasi
+/// (0002_langganan.sql), jadi D1 jarak jauh tidak perlu seed.
+model Plan {
+  id           String  @id @default(cuid())
+  /// Kode stabil yang dipakai kode & skrip, mis. "pro-bulanan".
+  code         String  @unique
+  name         String
+  priceRupiah  Int
+  durationDays Int
+  active       Boolean @default(true)
+  sortOrder    Int     @default(0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  subscriptions Subscription[]
+  payments      Payment[]
+
+  @@index([active, sortOrder])
+}
+
+/// Satu periode langganan yang sudah diberikan. Satu pembayaran yang disetujui
+/// membuat satu baris; `paymentId` unik membuat perpanjangan tidak bisa dobel
+/// walau aksi persetujuan dijalankan ulang.
+model Subscription {
+  id        String   @id @default(cuid())
+  userId    String
+  planId    String
+  paymentId String?  @unique
+  /// "ACTIVE" | "EXPIRED" — status tersimpan; keaktifan sebenarnya dihitung
+  /// dari `endsAt > sekarang`.
+  status    String   @default("ACTIVE")
+  startsAt  DateTime
+  endsAt    DateTime
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  plan    Plan    @relation(fields: [planId], references: [id])
+  payment Payment? @relation(fields: [paymentId], references: [id], onDelete: SetNull)
+
+  @@index([userId, endsAt])
+  @@index([userId, createdAt])
+}
+
+/// Tagihan langganan. Nominal = harga paket + kode unik 3 digit (101-999);
+/// `amountRupiah` menyimpan total yang harus dibayar persis.
+model Payment {
+  id            String    @id @default(cuid())
+  userId        String
+  planId        String
+  /// Kode referensi yang ditampilkan ke pengguna, mis. "SUB-20261217-7KQ2".
+  referenceCode String    @unique
+  /// Kode unik 3 digit (101-999) yang ditambahkan ke harga paket.
+  uniqueCode    Int
+  /// Total yang harus dibayar = priceRupiah + uniqueCode.
+  amountRupiah  Int
+  /// "PENDING" | "PAID" | "REJECTED" | "EXPIRED" | "CANCELED"
+  status        String    @default("PENDING")
+  /// Payload QRIS dinamis (statis + nominal) untuk pembayaran ini.
+  qrisPayload   String
+  expiresAt     DateTime
+  paidAt        DateTime?
+  approvedBy    String?
+  /// Diisi setelah perpanjangan langganan berhasil; null = belum diberikan.
+  grantedAt     DateTime?
+  note          String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  user          User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  plan          Plan          @relation(fields: [planId], references: [id])
+  subscription  Subscription?
+
+  @@index([userId, status])
+  @@index([status, amountRupiah])
+  @@index([status, expiresAt])
 }
 
 /// Penghitung rate limit fixed-window. Disimpan di D1 agar konsisten lintas

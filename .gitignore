@@ -37,6 +37,8 @@ yarn-error.log*
 !.dev.vars.example
 .dev.vars
 .dev.vars.*
+# salinan QRIS statis hasil scripts/qris-import.mjs (rahasia merchant)
+.qris-static.txt
 
 # Cloudflare — konfigurasi lokal berisi database_id asli & tipe hasil generate
 /wrangler.jsonc
