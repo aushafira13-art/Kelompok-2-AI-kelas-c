@@ -110,14 +110,6 @@ export default async function handler(req, res) {
       },
     });
 
-    await prisma.user.update({
-      where: { id: user.id },
-      data: {
-        plan: updated.paket,
-        planExpiresAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
-      },
-    });
-
     return res.status(200).json({ success: true, order: publicOrder(updated) });
   } catch (error) {
     console.error('POST /api/orders/claim failed:', error.message);
