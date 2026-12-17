@@ -1,8 +1,7 @@
 import { PrismaClient } from '@prisma/client';
 import { PrismaNeon } from '@prisma/adapter-neon';
-import { Pool, neonConfig } from '@neondatabase/serverless';
+import { Pool } from '@neondatabase/serverless';
 
-neonConfig.fetchConnectionCache = false;
 
 export function hasDatabaseEnv() {
   const missing = ['DATABASE_URL'].filter((name) => !process.env[name]);
@@ -32,19 +31,4 @@ export async function withPrisma(fn) {
     await prisma.$disconnect();
     await pool.end();
   }
-}
-
-let devClient = null;
-
-export function getPrisma() {
-  if (process.env.NODE_ENV === 'development') {
-    if (!devClient) {
-      const { prisma } = createPrismaClient();
-      devClient = prisma;
-    }
-    return devClient;
-  }
-
-  const { prisma } = createPrismaClient();
-  return prisma;
 }
