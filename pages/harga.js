@@ -35,7 +35,7 @@ const planCards = [
     plan: null,
     kind: 'contact',
     cta: 'Hubungi kami',
-    href: 'mailto:halo@stoefl.test?subject=Paket%20Institusi',
+    href: 'mailto:hanin.shinta123@gmail.com?subject=Paket%20Institusi',
     note: 'untuk kampus, kursus, atau tim',
     features: ['Kelas atau grup', 'Kurikulum khusus', 'Laporan perkembangan'],
   },
