@@ -79,7 +79,9 @@ export default async function handler(req, res) {
 
   if (!process.env.QRIS_BASE) {
     console.error('Env kurang: QRIS_BASE');
-    return res.status(500).json({ error: 'Konfigurasi server tidak lengkap' });
+    return res
+      .status(500)
+      .json({ error: 'Konfigurasi QRIS belum lengkap. Hubungi admin.' });
   }
 
   try {

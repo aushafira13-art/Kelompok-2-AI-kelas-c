@@ -112,23 +112,46 @@ export default function Bayar() {
 
     if (!order?.qris) {
       setQrDataUrl('');
+
+      if (order) {
+        setError(
+          order.status === 'claimed' || order.status === 'paid'
+            ? 'QR tidak diperlukan; pesanan sedang dikonfirmasi.'
+            : 'QR tidak tersedia. Muat ulang halaman atau hubungi admin.',
+        );
+      }
+
       return;
     }
+
+    setError('');
 
     (async () => {
       try {
         const QRCode = await import('qrcode');
-        QRCode.toDataURL(
+        const toDataURL = QRCode.toDataURL || QRCode.default?.toDataURL;
+
+        if (typeof toDataURL !== 'function') {
+          if (active) {
+            setError('Gagal membuat QR. Periksa konfigurasi halaman dan coba lagi.');
+          }
+          return;
+        }
+
+        toDataURL(
           order.qris,
           { width: 240, margin: 2, errorCorrectionLevel: 'M' },
           (err, url) => {
             if (!active) return;
-            if (err) setError('Gagal membuat QR.');
-            else setQrDataUrl(url);
+            if (err) {
+              setError('Gagal membuat QR. Coba muat ulang atau hubungi admin.');
+            } else {
+              setQrDataUrl(url);
+            }
           },
         );
       } catch {
-        if (active) setError('Gagal memuat QR.');
+        if (active) setError('Gagal memuat QR. Coba muat ulang.');
       }
     })();
 
@@ -160,7 +183,11 @@ export default function Bayar() {
         return;
       }
 
-      setOrder(body.order || body);
+      const nextOrder = body.order || body;
+      setOrder((previous) => ({
+        ...nextOrder,
+        qris: nextOrder.qris || previous?.qris,
+      }));
       setNotice(
         'Pembayaran diterima. Menunggu konfirmasi, biasanya maksimal 1x24 jam.',
       );
@@ -272,8 +299,8 @@ export default function Bayar() {
                   className="mx-auto mt-3 h-56 w-56 rounded-xl border border-slate-200 bg-white p-2"
                 />
               ) : (
-                <div className="mx-auto mt-3 flex h-56 w-56 items-center justify-center rounded-xl border border-dashed border-slate-300 bg-slate-50 text-xs text-slate-500">
-                  Memuat QR...
+                <div className="mx-auto mt-3 flex h-56 w-56 items-center justify-center rounded-xl border border-dashed border-slate-300 bg-slate-50 px-4 text-center text-xs text-slate-500">
+                  {order && !order.qris ? 'QR tidak tersedia' : 'Memuat QR...'}
                 </div>
               )}
               <button
