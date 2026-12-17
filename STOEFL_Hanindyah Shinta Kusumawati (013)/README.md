@@ -58,12 +58,3 @@ Bank soal 140 soal: Structure 49, Listening 43, dan Reading 48.
 - `prisma/` — skema dan migrasi database.
 - `public/` — aset statis.
 
-## Keterbatasan
-
-- Pembayaran masih simulasi mode demo.
-- Bank soal masih kecil.
-- Nilai kesulitan soal belum dikalibrasi.
-- Listening memakai suara browser dan belum masuk estimasi skor.
-- Pembatasan Listening hanya di tampilan.
-- Batas gratis Gemini dipakai bersama semua pengguna.
-
