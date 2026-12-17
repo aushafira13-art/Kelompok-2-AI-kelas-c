@@ -60,6 +60,14 @@ export default function Navbar() {
       >
         Pesanan
       </Link>
+      {user.isAdmin ? (
+        <Link
+          href="/admin/pesanan"
+          className="rounded-lg px-3 py-1.5 text-sm font-medium text-slate-700 transition hover:bg-slate-100"
+        >
+          Admin
+        </Link>
+      ) : null}
       <button
         type="button"
         onClick={handleLogout}
