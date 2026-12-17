@@ -300,7 +300,11 @@ export default function Bayar() {
                 />
               ) : (
                 <div className="mx-auto mt-3 flex h-56 w-56 items-center justify-center rounded-xl border border-dashed border-slate-300 bg-slate-50 px-4 text-center text-xs text-slate-500">
-                  {order && !order.qris ? 'QR tidak tersedia' : 'Memuat QR...'}
+                  {!order && !loading
+                    ? 'QR belum tersedia'
+                    : order && !order.qris
+                      ? 'QR tidak tersedia'
+                      : 'Memuat QR...'}
                 </div>
               )}
               <button

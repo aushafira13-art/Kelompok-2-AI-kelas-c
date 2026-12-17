@@ -104,7 +104,9 @@ export default async function handler(req, res) {
       return res.status(200).json(responseWithQris(samePending));
     }
 
-    if (openOrders.length >= MAX_OPEN_ORDERS) {
+    const samePaketOpen = openOrders.some((order) => order.paket === paket);
+
+    if (openOrders.length >= MAX_OPEN_ORDERS && !samePaketOpen) {
       return res.status(429).json({ error: 'Maksimal 3 pesanan terbuka.' });
     }
 
