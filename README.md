@@ -246,7 +246,7 @@ Halaman dan pembatasan fitur:
 | --- | --- |
 | `/langganan` | Daftar paket dari tabel `Plan` (Gratis, Pro Bulanan, Pro Tahunan), status langganan saat ini, tombol berlangganan lewat Server Action. |
 | `/langganan/bayar/[id]` | QR dinamis SVG (`qrcode-generator@2.0.4`, JS murni tanpa canvas/native), nominal total + keterangan "termasuk kode unik Rp…", hitung mundur 30 menit, tombol buat ulang saat kedaluwarsa, kolom catatan opsional (maks 200 karakter), status dicek ulang dari server tiap 15 detik. Bila `QRIS_STATIC` kosong tampil pesan ramah. |
-| `/admin/pembayaran` | Khusus email di `ADMIN_EMAILS`. Pemeriksaan di server pada halaman (`requireAdminPage`) dan aksi (`requireAdminAction`); non-admin dapat 404. Daftar PENDING dengan tombol Setujui/Tolak + riwayat terbaru. |
+| `/admin/pembayaran` | Khusus email di `ADMIN_EMAILS`, kini di area `/admin` (sidebar admin sendiri). Pemeriksaan di server pada halaman (`requireAdminPage`) dan aksi (`requireAdminAction`); non-admin dapat 404. Daftar PENDING dengan tombol Setujui/Tolak + riwayat terbaru. |
 | `src/lib/subscription/access.ts` | Satu-satunya helper pembatasan: `isPro(user)`, `getMembership(user)`, `requirePro(user, fitur)`, `PRO_FEATURES`, `PRO_FEATURE_MESSAGES`. |
 | `src/lib/subscription/limits.ts` | `FREE_ACTIVE_PRODUCT_LIMIT = 20`, `activeProductLimit`, `canActivateProduct`. |
 | `src/components/subscription/locked-feature.tsx` | Kartu pengganti fitur terkunci; data lama tetap tampil, hanya pembuatan/pengubahan baru yang diblokir dan diarahkan ke `/langganan?fitur=<kunci>`. |
@@ -269,6 +269,27 @@ di fitur Pro yang diblokir. Lencana `Gratis`/`Pro` tampil di area profil
 Tes: `src/lib/subscription/{limits,access}.test.ts`, `src/lib/auth/admin.test.ts`,
 dan `src/lib/actions/subscriptions.test.ts` (pakai SQLite sementara dari
 `src/test/payment-db.ts`, tidak menyentuh DB dev/D1).
+
+## Area admin (`/admin`)
+
+Route group `src/app/admin` punya layout sendiri (`AdminShell`: sidebar admin,
+bukan `AppShell` publik), `robots: { index: false, follow: false }`, dan
+`src/app/robots.ts` melarang `/admin`; tidak ada sitemap yang memuatnya. Layout
+dan setiap halaman memanggil `requireAdminPage`, setiap aksi memanggil
+`requireAdminAction` (non-admin 404, belum login ke `/login`). Tautan "Panel
+Admin" di `AppShell` hanya dirender bila `isAdminUser(user)` benar di server.
+
+| Rute / modul | Isi |
+| --- | --- |
+| `/admin` | Ringkasan: total pengguna, pengguna baru 7 hari, langganan Pro aktif, pembayaran PENDING, pendapatan PAID bulan ini (WIB) dan total dihitung dari `Plan.priceRupiah` (bukan `amountRupiah`), plus 15 aksi admin terakhir. |
+| `/admin/pembayaran` | Daftar pembayaran PENDING dan riwayat (logika sama seperti Fase 8). |
+| `/admin/pengguna` | Cari email/nama + paging 20 baris; hanya email, nama, mode, tanggal daftar, status Gratis/Pro dan tanggal berakhir. Form "Beri Pro" (pilih paket, catatan wajib) dan "Cabut Pro" (catatan wajib). |
+| `src/lib/admin/grant.ts` | `grantProByAdmin` (memakai `computeGrantPeriod` + `getActiveSubscription`, jalur perpanjangan yang sama dengan `approvePayment`) dan `revokeProByAdmin` (set `endsAt = now`, status `EXPIRED`; data tidak dihapus). Idempoten lewat `AdminAction.requestKey` unik. |
+| `src/lib/admin/users.ts` | `ADMIN_USER_SELECT` hanya `id, email, name, mode, createdAt` — admin tidak membaca transaksi, penjualan, stok, atau data keuangan pengguna. |
+| `AdminAction` | Tabel `migrations/0003_admin.sql`: `id, adminEmail, adminUserId, action, targetUserId, note, requestKey (unik), createdAt`. Satu baris per aksi yang mengubah data. |
+
+Tes: `src/lib/admin/{summary,users,admin-area}.test.ts` dan
+`src/lib/actions/admin.test.ts`.
 
 ## Prediksi uang saku & peringatan dini
 

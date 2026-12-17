@@ -290,6 +290,26 @@ Status: **selesai** (branch `fase-langganan`).
   (isPro, batas 20 produk, otorisasi admin, setujui idempoten, penolakan
   non-admin, buat ulang, catatan) dengan SQLite sementara `src/test/payment-db.ts`.
 
+## Fase 9 — Area admin terpisah
+
+Status: **selesai** (branch `fase-admin`).
+
+- Route group `src/app/admin` dengan layout `AdminShell` sendiri (sidebar admin),
+  `robots: noindex/nofollow`, `src/app/robots.ts` melarang `/admin`, tanpa sitemap.
+  Pemeriksaan server di layout, tiap halaman (`requireAdminPage`), dan tiap aksi
+  (`requireAdminAction`); non-admin 404.
+- `/admin` ringkasan (pengguna, pengguna baru 7 hari, Pro aktif, PENDING,
+  pendapatan PAID bulan ini + total dari `Plan.priceRupiah`), `/admin/pembayaran`
+  dipindah tanpa ubah logika, `/admin/pengguna` (cari email/nama, paging 20,
+  status Gratis/Pro, beri/cabut Pro dengan catatan wajib, idempoten lewat
+  `AdminAction.requestKey`, memakai `computeGrantPeriod`).
+- Migrasi `0003_admin.sql` (tabel `AdminAction`); `ADMIN_USER_SELECT` hanya kolom
+  identitas sehingga admin tidak membaca data keuangan pengguna. Tautan "Panel
+  Admin" di `AppShell` hanya untuk admin.
+- Tes: `summary.test.ts`, `users.test.ts`, `admin-area.test.ts`,
+  `actions/admin.test.ts` (otorisasi + 404 non-admin, pencarian, paging, beri/cabut
+  Pro idempoten, log tercatat, larangan baca data keuangan).
+
 ## Catatan urutan
 
 - Fase 2 sengaja tidak memakai AI agar pencatatan bisa dipakai offline/murah;

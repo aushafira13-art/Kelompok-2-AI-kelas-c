@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { LogOut, Plus, ShoppingCart } from "lucide-react";
+import { LogOut, Plus, ShieldCheck, ShoppingCart } from "lucide-react";
 import type { CurrentUser } from "@/lib/auth/current-user";
 import { logoutAction } from "@/lib/auth/actions";
 import { initials } from "@/lib/utils";
@@ -11,10 +11,12 @@ import { BottomNav, SidebarNav } from "@/components/app/nav";
 export function AppShell({
   user,
   pro,
+  admin,
   children,
 }: {
   user: CurrentUser;
   pro: boolean;
+  admin?: boolean;
   children: React.ReactNode;
 }) {
   const isTrader = user.mode === "pedagang";
@@ -48,6 +50,15 @@ export function AppShell({
               </Link>
             </div>
           </div>
+          {admin ? (
+            <Link
+              href="/admin"
+              className="inline-flex h-9 items-center gap-2 rounded-lg px-2.5 text-xs font-medium text-muted transition-colors hover:bg-surface-2 hover:text-ink"
+            >
+              <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+              Panel Admin
+            </Link>
+          ) : null}
           <div className="flex items-center justify-between">
             <ThemeToggle className="h-9 w-9" />
             <form action={logoutAction}>

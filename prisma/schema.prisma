@@ -738,3 +738,21 @@ model RateLimitHit {
   @@unique([key, windowStart])
   @@index([windowStart])
 }
+
+/// Jejak aksi admin (beri/cabut Pro). Satu baris per aksi yang mengubah data.
+/// `requestKey` unik mencegah aksi ganda saat form dikirim dua kali.
+model AdminAction {
+  id           String   @id @default(cuid())
+  /// Email admin pelaku (dari ADMIN_EMAILS).
+  adminEmail   String
+  adminUserId  String?
+  /// "grant_pro" | "revoke_pro"
+  action       String
+  targetUserId String
+  note         String
+  requestKey   String   @unique
+  createdAt    DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([targetUserId, createdAt])
+}
