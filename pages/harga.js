@@ -107,7 +107,6 @@ export default function Harga() {
   }, []);
 
   function checkoutHref(key) {
-    if (loading || !user) return '/login';
     return `/bayar?paket=${key}`;
   }
 
@@ -139,11 +138,11 @@ export default function Harga() {
             tanpa batas 10 soal per sesi.
           </p>
 
-          <div className="mx-auto mt-4 max-w-3xl rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-900">
-            MODE DEMO, tidak ada pembayaran sungguhan.
-            <span className="font-normal text-amber-800">
+          <div className="mx-auto mt-4 max-w-3xl rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-3 text-sm font-semibold text-indigo-900">
+            Bayar lewat QRIS, dikonfirmasi maksimal 1x24 jam.
+            <span className="font-normal text-indigo-800">
               {' '}
-              Semua pembelian di halaman ini hanya simulasi.
+              Pembelian diaktifkan setelah konfirmasi pembayaran.
             </span>
           </div>
 
@@ -182,8 +181,8 @@ export default function Harga() {
                     {card.kind === 'contact' ? 'Institusi' : card.plan.name}
                   </h2>
                   {isPlan && (
-                    <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-semibold text-amber-800">
-                      MODE DEMO
+                    <span className="rounded-full bg-indigo-100 px-2 py-0.5 text-[11px] font-semibold text-indigo-800">
+                      QRIS
                     </span>
                   )}
                 </div>
@@ -234,7 +233,7 @@ export default function Harga() {
                       </Link>
                       {!loading && !user && (
                         <p className="mt-2 text-center text-xs text-slate-500">
-                          Belum masuk? Masuk dulu untuk membeli.
+                          Belum masuk? Halaman ini akan mengarahkan ke /login.
                         </p>
                       )}
                     </>

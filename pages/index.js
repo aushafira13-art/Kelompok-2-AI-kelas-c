@@ -233,9 +233,7 @@ export default function Home() {
               const href =
                 item.key === 'free'
                   ? '/placement'
-                  : user
-                    ? `/bayar?paket=${item.key}`
-                    : '/login';
+                  : `/bayar?paket=${item.key}`;
 
               return (
                 <div
@@ -288,7 +286,7 @@ export default function Home() {
           </div>
 
           <p className="mt-4 text-center text-xs text-slate-500">
-            MODE DEMO, belum ada pembayaran sungguhan
+            Bayar lewat QRIS, dikonfirmasi maksimal 1x24 jam.
           </p>
 
           <div className="mt-4 text-center">

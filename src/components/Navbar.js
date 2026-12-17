@@ -54,6 +54,12 @@ export default function Navbar() {
           {user.plan}
         </span>
       </div>
+      <Link
+        href="/pesanan"
+        className="rounded-lg px-3 py-1.5 text-sm font-medium text-slate-700 transition hover:bg-slate-100"
+      >
+        Pesanan
+      </Link>
       <button
         type="button"
         onClick={handleLogout}

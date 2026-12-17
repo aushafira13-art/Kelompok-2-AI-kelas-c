@@ -1,91 +1,203 @@
+'use client';
+
 import Head from 'next/head';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { getCurrentUser } from '../src/lib/sessionSync';
+import { PLANS } from '../src/lib/plans';
 
-const PACKAGES = {
-  pro: {
-    name: 'Pro',
-    price: 'Rp39.000',
-    note: 'Rp39.000/bulan',
-    features: [
-      'Latihan harian tanpa batas 10 soal per sesi',
-      'Prediksi skor lebih rinci',
-      'Target tracker dan progres lengkap',
-    ],
-  },
-  sprint: {
-    name: 'Sprint',
-    price: 'Rp69.000',
-    note: 'Akses 30 hari',
-    features: [
-      'Akses 30 hari',
-      'Latihan harian tanpa batas',
-      'Prioritas dukungan',
-    ],
-  },
-};
-
-export async function getServerSideProps(context) {
-  const queryPaket = context.query.paket;
-  const initialPaket =
-    typeof queryPaket === 'string' && PACKAGES[queryPaket] ? queryPaket : null;
-
-  return { props: { initialPaket } };
+function formatPrice(price) {
+  return `Rp${Number(price).toLocaleString('id-ID')}`;
 }
 
-export default function Bayar({ initialPaket }) {
+function formatDate(value) {
+  if (!value) return '—';
+  return new Date(value).toLocaleDateString('id-ID', {
+    day: '2-digit',
+    month: 'long',
+    year: 'numeric',
+  });
+}
+
+function statusLabel(status) {
+  if (status === 'claimed') return 'Menunggu konfirmasi';
+  if (status === 'pending') return 'Menunggu pembayaran';
+  return status || '—';
+}
+
+export default function Bayar() {
   const router = useRouter();
-  const [metode, setMetode] = useState('qris');
+  const [checking, setChecking] = useState(true);
+  const [paket, setPaket] = useState(null);
+  const [order, setOrder] = useState(null);
   const [loading, setLoading] = useState(false);
+  const [claiming, setClaiming] = useState(false);
+  const [payerNote, setPayerNote] = useState('');
+  const [qrDataUrl, setQrDataUrl] = useState('');
   const [error, setError] = useState('');
-  const [needsLogin, setNeedsLogin] = useState(false);
-  const [result, setResult] = useState(null);
+  const [notice, setNotice] = useState('');
+  const [user, setUser] = useState(null);
+  const createdRef = useRef(false);
 
-  const queryPaket = router.isReady ? router.query.paket : initialPaket;
-  const paket =
-    typeof queryPaket === 'string' && PACKAGES[queryPaket] ? queryPaket : null;
-  const data = paket ? PACKAGES[paket] : null;
-
-  async function handleSubmit(event) {
-    event.preventDefault();
-    if (!paket) {
-      setError('Paket tidak valid. Pilih Pro atau Sprint.');
-      return;
-    }
-
+  async function createOrder(paketValue) {
     setLoading(true);
     setError('');
-    setNeedsLogin(false);
-    setResult(null);
 
     try {
-      const response = await fetch('/api/subscribe', {
+      const response = await fetch('/api/orders', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ paket }),
+        body: JSON.stringify({ paket: paketValue }),
       });
       const body = await response.json().catch(() => ({}));
 
-      if (!response.ok) {
-        if (response.status === 401) {
-          setNeedsLogin(true);
-          setError('Silakan masuk terlebih dahulu.');
-        } else {
-          setError(body.error || 'Gagal memproses pembayaran demo.');
-        }
+      if (response.status === 401) {
+        router.replace('/login');
         return;
       }
 
-      setResult(body);
-    } catch (e) {
+      if (!response.ok) {
+        setError(body.error || 'Gagal membuat pesanan.');
+        return;
+      }
+
+      setOrder(body);
+    } catch {
       setError('Koneksi gagal. Coba lagi.');
     } finally {
       setLoading(false);
     }
   }
 
-  if (!data) {
+  useEffect(() => {
+    let active = true;
+
+    (async () => {
+      const currentUser = await getCurrentUser();
+
+      if (!active) return;
+
+      if (!currentUser) {
+        router.replace('/login');
+        return;
+      }
+
+      setChecking(false);
+
+      const queryPaket = router.isReady ? router.query.paket : null;
+      const value =
+        typeof queryPaket === 'string' && PLANS[queryPaket] ? queryPaket : null;
+
+      if (!value) {
+        setError('Paket tidak valid. Pilih Pro atau Sprint.');
+        return;
+      }
+
+      setPaket(value);
+
+      if (!createdRef.current) {
+        createdRef.current = true;
+        await createOrder(value);
+      }
+    })();
+
+    return () => {
+      active = false;
+    };
+  }, [router.isReady, router.query.paket, router]);
+
+  useEffect(() => {
+    let active = true;
+
+    if (!order?.qris) {
+      setQrDataUrl('');
+      return;
+    }
+
+    (async () => {
+      try {
+        const QRCode = await import('qrcode');
+        QRCode.toDataURL(
+          order.qris,
+          { width: 240, margin: 2, errorCorrectionLevel: 'M' },
+          (err, url) => {
+            if (!active) return;
+            if (err) setError('Gagal membuat QR.');
+            else setQrDataUrl(url);
+          },
+        );
+      } catch {
+        if (active) setError('Gagal memuat QR.');
+      }
+    })();
+
+    return () => {
+      active = false;
+    };
+  }, [order?.qris]);
+
+  async function handleClaim() {
+    if (!order || claiming) return;
+
+    setClaiming(true);
+    setError('');
+    setNotice('');
+
+    try {
+      const response = await fetch('/api/orders/claim', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          code: order.code,
+          payerNote: payerNote.trim() || undefined,
+        }),
+      });
+      const body = await response.json().catch(() => ({}));
+
+      if (!response.ok) {
+        setError(body.error || 'Gagal mengonfirmasi pembayaran.');
+        return;
+      }
+
+      setOrder(body.order || body);
+      setNotice(
+        'Pembayaran diterima. Menunggu konfirmasi, biasanya maksimal 1x24 jam.',
+      );
+
+      try {
+        const me = await getCurrentUser();
+        if (me) setUser(me);
+      } catch {
+        // No-op: the order status is enough for this screen.
+      }
+    } catch {
+      setError('Koneksi gagal. Coba lagi.');
+    } finally {
+      setClaiming(false);
+    }
+  }
+
+  function downloadQr() {
+    if (!qrDataUrl) return;
+
+    const link = document.createElement('a');
+    link.href = qrDataUrl;
+    link.download = 'qris-stoefl.png';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+  }
+
+  if (checking) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-slate-50 px-4">
+        <p className="text-sm font-medium text-slate-600">Memuat...</p>
+      </div>
+    );
+  }
+
+  if (!paket) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-slate-50 px-4">
         <div className="max-w-md rounded-2xl border border-slate-200 bg-white p-6 text-center shadow-sm">
@@ -104,187 +216,185 @@ export default function Bayar({ initialPaket }) {
     );
   }
 
-  if (result) {
-    const resultPlan = result.plan || (result.user && result.user.plan) || data.name;
-    const resultLabel =
-      resultPlan === 'pro' ? 'Pro' : resultPlan === 'sprint' ? 'Sprint' : resultPlan;
-    const resultExpiry =
-      result.planExpiresAt || (result.user && result.user.planExpiresAt);
-    const expiryLabel = resultExpiry
-      ? new Date(resultExpiry).toLocaleDateString('id-ID', {
-          day: '2-digit',
-          month: 'long',
-          year: 'numeric',
-        })
-      : '—';
-
-    return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-50 px-4 py-10">
-        <div className="w-full max-w-md rounded-2xl border border-emerald-200 bg-white p-6 text-center shadow-sm">
-          <div className="text-4xl">✅</div>
-          <h1 className="mt-3 text-2xl font-bold text-slate-900">
-            Pembayaran demo berhasil
-          </h1>
-          <p className="mt-2 text-sm text-slate-600">
-            Paket <strong>{resultLabel}</strong> aktif sampai{' '}
-            <strong>{expiryLabel}</strong>.
-          </p>
-          <p className="mt-2 text-xs text-slate-500">
-            MODE DEMO, tidak ada pembayaran sungguhan.
-          </p>
-          <div className="mt-5 flex flex-col justify-center gap-2 sm:flex-row">
-            <Link
-              href="/dashboard"
-              className="rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700"
-            >
-              Ke Dashboard
-            </Link>
-            <Link
-              href="/harga"
-              className="rounded-xl border border-slate-300 px-5 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50"
-            >
-              Beli paket lain
-            </Link>
-          </div>
-        </div>
-      </div>
-    );
-  }
+  const plan = PLANS[paket];
+  const currentOrder = order;
+  const orderStatus = currentOrder?.status || 'pending';
 
   return (
     <div className="min-h-screen bg-slate-50 py-10">
       <Head>
-        <title>Checkout | STOEFL</title>
+        <title>Checkout QRIS | STOEFL</title>
       </Head>
 
       <main className="mx-auto max-w-4xl px-4">
-        <div className="mb-5 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-900">
-          MODE DEMO, tidak ada pembayaran sungguhan.
+        <div className="mb-5 rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-3 text-sm font-semibold text-indigo-900">
+          Bayar lewat QRIS, dikonfirmasi maksimal 1x24 jam.
         </div>
 
-        <div className="grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">
-          <form
-            onSubmit={handleSubmit}
-            className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
-          >
-            <h1 className="text-2xl font-bold text-slate-900">Checkout simulasi</h1>
+        <div className="grid gap-6 lg:grid-cols-[1.05fr_0.95fr]">
+          <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+            <h1 className="text-2xl font-bold text-slate-900">Checkout QRIS</h1>
             <p className="mt-1 text-sm text-slate-600">
-              Selesaikan langkah ini untuk mengaktifkan paket {data.name}.
+              Selesaikan pembayaran untuk mengaktifkan paket {plan.name}.
             </p>
 
             <div className="mt-5 rounded-xl border border-slate-200 bg-slate-50 p-4">
-              <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-                Ringkasan pesanan
-              </p>
-              <div className="mt-3 space-y-2 text-sm">
-                <div className="flex items-center justify-between gap-4">
-                  <span className="text-slate-600">Paket</span>
-                  <span className="font-semibold text-slate-900">{data.name}</span>
-                </div>
-                <div className="flex items-center justify-between gap-4">
-                  <span className="text-slate-600">Harga</span>
-                  <span className="font-semibold text-slate-900">{data.price}</span>
-                </div>
-                <div className="flex items-center justify-between gap-4">
-                  <span className="text-slate-600">Akses</span>
-                  <span className="font-semibold text-slate-900">30 hari</span>
-                </div>
-                <div className="flex items-center justify-between gap-4 border-t border-slate-200 pt-2">
-                  <span className="font-semibold text-slate-800">Total</span>
-                  <span className="font-bold text-indigo-700">{data.price}</span>
-                </div>
+              <div className="flex items-center justify-between gap-4">
+                <span className="text-slate-600">Nama paket</span>
+                <span className="font-semibold text-slate-900">{plan.name}</span>
+              </div>
+              <div className="mt-2 flex items-center justify-between gap-4">
+                <span className="text-slate-600">Harga</span>
+                <span className="font-semibold text-slate-900">
+                  {formatPrice(plan.price)}
+                </span>
+              </div>
+              <div className="mt-2 flex items-center justify-between gap-4">
+                <span className="text-slate-600">Kode unik</span>
+                <span className="font-semibold text-slate-900">
+                  {currentOrder?.uniqueCode ?? '—'}
+                </span>
+              </div>
+              <div className="mt-3 flex items-center justify-between gap-4 border-t border-slate-200 pt-3">
+                <span className="font-semibold text-slate-800">TOTAL</span>
+                <span className="text-2xl font-extrabold text-indigo-700">
+                  {formatPrice(currentOrder?.total ?? plan.price)}
+                </span>
               </div>
             </div>
 
-            <fieldset className="mt-5">
-              <legend className="text-sm font-semibold text-slate-800">
-                Metode pembayaran (simulasi)
-              </legend>
-              <div className="mt-2 grid gap-2 sm:grid-cols-2">
-                {[
-                  { id: 'qris', label: 'QRIS' },
-                  { id: 'transfer', label: 'Transfer bank' },
-                ].map((method) => (
-                  <button
-                    key={method.id}
-                    type="button"
-                    onClick={() => setMetode(method.id)}
-                    aria-pressed={metode === method.id}
-                    className={`rounded-xl border px-4 py-3 text-left text-sm font-medium transition ${
-                      metode === method.id
-                        ? 'border-indigo-600 bg-indigo-50 text-indigo-800'
-                        : 'border-slate-300 text-slate-700 hover:bg-slate-50'
-                    }`}
-                  >
-                    {method.label}
-                  </button>
-                ))}
-              </div>
-            </fieldset>
-
-            <div className="mt-4 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-600">
-              Metode terpilih:{' '}
-              <strong>{metode === 'qris' ? 'QRIS' : 'Transfer bank'}</strong> —
-              referensi demo{' '}
-              <strong>
-                STOEFL-{Math.random().toString(36).slice(2, 8).toUpperCase()}
-              </strong>
+            <div className="mt-5 rounded-2xl border border-slate-200 bg-white p-4 text-center">
+              <p className="text-sm font-semibold text-slate-900">QRIS</p>
+              {qrDataUrl ? (
+                <img
+                  src={qrDataUrl}
+                  alt="QRIS pembayaran"
+                  className="mx-auto mt-3 h-56 w-56 rounded-xl border border-slate-200 bg-white p-2"
+                />
+              ) : (
+                <div className="mx-auto mt-3 flex h-56 w-56 items-center justify-center rounded-xl border border-dashed border-slate-300 bg-slate-50 text-xs text-slate-500">
+                  Memuat QR...
+                </div>
+              )}
+              <button
+                type="button"
+                onClick={downloadQr}
+                disabled={!qrDataUrl}
+                className="mt-3 w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:bg-slate-100"
+              >
+                Unduh QR
+              </button>
             </div>
+
+            {currentOrder && (
+              <div className="mt-4 space-y-1 text-sm">
+                <div className="flex items-center justify-between gap-4">
+                  <span className="text-slate-600">Kode pesanan</span>
+                  <span className="font-semibold text-slate-900">
+                    {currentOrder.code}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between gap-4">
+                  <span className="text-slate-600">Batas waktu</span>
+                  <span className="font-semibold text-slate-900">
+                    {formatDate(currentOrder.expiresAt)}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between gap-4">
+                  <span className="text-slate-600">Status</span>
+                  <span className="font-semibold text-indigo-700">
+                    {statusLabel(orderStatus)}
+                  </span>
+                </div>
+              </div>
+            )}
 
             {error && (
               <div
                 role="alert"
                 className="mt-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800"
               >
-                <p>{error}</p>
-                {needsLogin && (
-                  <Link
-                    href="/login"
-                    className="mt-1 inline-block font-semibold underline"
-                  >
-                    Masuk
-                  </Link>
-                )}
+                {error}
               </div>
             )}
 
+            {notice && (
+              <div className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900">
+                {notice}
+              </div>
+            )}
+
+            <div className="mt-5 rounded-xl border border-slate-200 bg-white p-4">
+              <h2 className="text-sm font-semibold text-slate-900">Langkah pembayaran</h2>
+              <ol className="mt-3 space-y-2 text-sm text-slate-700">
+                <li>1. Scan QR dengan aplikasi pembayaran apa pun.</li>
+                <li>
+                  2. Pastikan nama penerima &quot;HANIN, Digital &amp; Kreatif&quot; dan
+                  nominal sama dengan total. Jangan ubah nominal.
+                </li>
+                <li>3. Setelah bayar, tekan &quot;Saya sudah bayar&quot;.</li>
+                <li>
+                  4. Paket aktif setelah pembayaran dikonfirmasi, biasanya maksimal
+                  1x24 jam.
+                </li>
+              </ol>
+            </div>
+
+            <p className="mt-3 text-xs text-slate-500">
+              Jika nominal tidak terisi otomatis, ketik persis sesuai total.
+            </p>
+
+            <div className="mt-4">
+              <label
+                htmlFor="payerNote"
+                className="text-sm font-medium text-slate-800"
+              >
+                Nama pengirim (opsional)
+              </label>
+              <input
+                id="payerNote"
+                value={payerNote}
+                onChange={(event) => setPayerNote(event.target.value)}
+                maxLength={60}
+                placeholder="Nama pengirim"
+                className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm text-slate-900 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
+              />
+            </div>
+
             <button
-              type="submit"
-              disabled={loading}
-              className="mt-5 w-full rounded-xl bg-indigo-600 px-5 py-3 font-semibold text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:bg-slate-400"
+              type="button"
+              onClick={handleClaim}
+              disabled={!currentOrder || claiming}
+              className="mt-4 w-full rounded-xl bg-indigo-600 px-5 py-3 font-semibold text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:bg-slate-400"
             >
-              {loading ? 'Memproses...' : 'Bayar (Demo)'}
+              {claiming ? 'Memproses...' : 'Saya sudah bayar'}
             </button>
 
             <div className="mt-4 flex flex-col gap-2 text-sm sm:flex-row sm:justify-between">
               <Link href="/harga" className="font-medium text-indigo-700 underline">
                 Ganti paket
               </Link>
-              <Link href="/dashboard" className="font-medium text-slate-600 underline">
-                Ke dashboard
+              <Link href="/pesanan" className="font-medium text-slate-600 underline">
+                Lihat pesanan
               </Link>
             </div>
-          </form>
+          </section>
 
           <aside className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
             <h2 className="text-lg font-bold text-slate-900">Yang kamu dapatkan</h2>
             <ul className="mt-3 space-y-2 text-sm text-slate-600">
-              {data.features.map((feature) => (
-                <li key={feature} className="flex gap-2">
-                  <span className="text-indigo-600">•</span>
-                  <span>{feature}</span>
-                </li>
-              ))}
+              <li>Latihan harian tanpa batas</li>
+              <li>Penjelasan AI lebih banyak</li>
+              <li>Coach AI lebih banyak</li>
             </ul>
             <div className="mt-5 rounded-xl bg-indigo-50 p-4 text-sm text-indigo-900">
               <p className="font-semibold">Akses 30 hari</p>
               <p className="mt-1 text-indigo-800">
-                Paket akan aktif segera setelah pembayaran demo selesai.
+                Paket akan aktif setelah pembayaran dikonfirmasi.
               </p>
             </div>
             <p className="mt-4 text-xs text-slate-500">
-              Ini demo sederhana. Tidak ada data kartu, saldo, atau pembayaran
-              sungguhan yang diproses.
+              Pembayaran diproses lewat QRIS. Konfirmasi biasanya maksimal 1x24 jam.
             </p>
           </aside>
         </div>
