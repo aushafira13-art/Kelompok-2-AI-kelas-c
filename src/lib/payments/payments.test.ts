@@ -66,7 +66,7 @@ function toFileUrl(filePath: string): string {
 function applyMigrations(dbPath: string): void {
   const db = new DatabaseSync(dbPath);
   try {
-    for (const file of ["0001_init.sql", "0002_langganan.sql"]) {
+    for (const file of ["0001_init.sql", "0002_langganan.sql", "0003_admin.sql", "0004_paket.sql"]) {
       db.exec(readFileSync(resolve(process.cwd(), "migrations", file), "utf8"));
     }
   } finally {

@@ -309,6 +309,15 @@ Status: **selesai** (branch `fase-admin`).
 - Tes: `summary.test.ts`, `users.test.ts`, `admin-area.test.ts`,
   `actions/admin.test.ts` (otorisasi + 404 non-admin, pencarian, paging, beri/cabut
   Pro idempoten, log tercatat, larangan baca data keuangan).
+- Bagian 2: `/admin/paket` (edit harga/durasi/urutan/aktif, validasi harga positif &
+  durasi ≥ 1, hapus hanya paket belum terpakai, nonaktifkan sebagai gantinya),
+  `/admin/log` (riwayat `AdminAction` dengan paging 20), menu "Paket" dan "Log" di
+  sidebar admin. Migrasi `0004_paket.sql`: `Payment.planPriceRupiah` +
+  `Payment.planDurationDays` (snapshot saat tagihan dibuat, di-backfill dari paket)
+  dan `AdminAction.targetLabel`. Perubahan paket hanya berlaku untuk tagihan baru;
+  `approvePayment` memakai snapshot durasi, pendapatan `/admin` memakai snapshot
+  harga. `/langganan` hanya menampilkan paket aktif (`listActivePlans`). Tes:
+  `lib/admin/plans.test.ts`, `actions/plans.test.ts`.
 
 ## Catatan urutan
 

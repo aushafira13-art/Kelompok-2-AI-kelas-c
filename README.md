@@ -284,12 +284,15 @@ Admin" di `AppShell` hanya dirender bila `isAdminUser(user)` benar di server.
 | `/admin` | Ringkasan: total pengguna, pengguna baru 7 hari, langganan Pro aktif, pembayaran PENDING, pendapatan PAID bulan ini (WIB) dan total dihitung dari `Plan.priceRupiah` (bukan `amountRupiah`), plus 15 aksi admin terakhir. |
 | `/admin/pembayaran` | Daftar pembayaran PENDING dan riwayat (logika sama seperti Fase 8). |
 | `/admin/pengguna` | Cari email/nama + paging 20 baris; hanya email, nama, mode, tanggal daftar, status Gratis/Pro dan tanggal berakhir. Form "Beri Pro" (pilih paket, catatan wajib) dan "Cabut Pro" (catatan wajib). |
+| `/admin/paket` | Daftar semua paket (aktif + nonaktif) dengan form harga, durasi hari, urutan, dan status. Validasi: harga bulat positif, durasi minimal 1 hari, urutan ≥ 0. Hapus hanya untuk paket yang belum pernah dipakai (ada pembayaran/langganan → ditolak, nonaktifkan saja). Tiap perubahan tercatat di `AdminAction` (`update_plan` / `delete_plan`) dan idempoten lewat `requestKey`. |
+| `/admin/log` | Riwayat `AdminAction` dengan paging 20 baris: waktu (WIB), admin, aksi, target, catatan. |
+| `src/lib/admin/plans.ts` | `validatePlanInput`, `describePlanChanges`, `listPlansForAdmin`, `updatePlanByAdmin`, `deletePlanByAdmin`. Perubahan paket hanya untuk tagihan baru: `Payment.planPriceRupiah` & `Payment.planDurationDays` menyimpan snapshot saat tagihan dibuat, dipakai `approvePayment` dan hitungan pendapatan di `/admin`. `/langganan` tetap hanya menampilkan paket aktif (`listActivePlans`). |
 | `src/lib/admin/grant.ts` | `grantProByAdmin` (memakai `computeGrantPeriod` + `getActiveSubscription`, jalur perpanjangan yang sama dengan `approvePayment`) dan `revokeProByAdmin` (set `endsAt = now`, status `EXPIRED`; data tidak dihapus). Idempoten lewat `AdminAction.requestKey` unik. |
 | `src/lib/admin/users.ts` | `ADMIN_USER_SELECT` hanya `id, email, name, mode, createdAt` — admin tidak membaca transaksi, penjualan, stok, atau data keuangan pengguna. |
 | `AdminAction` | Tabel `migrations/0003_admin.sql`: `id, adminEmail, adminUserId, action, targetUserId, note, requestKey (unik), createdAt`. Satu baris per aksi yang mengubah data. |
 
-Tes: `src/lib/admin/{summary,users,admin-area}.test.ts` dan
-`src/lib/actions/admin.test.ts`.
+Tes: `src/lib/admin/{summary,users,plans,admin-area}.test.ts`,
+`src/lib/actions/admin.test.ts`, dan `src/lib/actions/plans.test.ts`.
 
 ## Prediksi uang saku & peringatan dini
 

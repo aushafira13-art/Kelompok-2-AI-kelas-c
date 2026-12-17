@@ -228,6 +228,10 @@ export async function createPayment(
           referenceCode,
           uniqueCode,
           amountRupiah,
+          // Snapshot harga & durasi paket saat tagihan dibuat; perubahan Plan
+          // setelah ini tidak mengubah tagihan lama.
+          planPriceRupiah: plan.priceRupiah,
+          planDurationDays: plan.durationDays,
           status: PAYMENT_STATUS.pending,
           qrisPayload: created.qrisPayload,
           expiresAt,
@@ -328,7 +332,10 @@ export async function approvePayment(
     orderBy: { endsAt: "desc" },
     select: { endsAt: true },
   });
-  const period = computeGrantPeriod(current.plan.durationDays, latestActive?.endsAt ?? null, now);
+  // Pakai durasi yang disepakati saat tagihan dibuat; tagihan lama tanpa
+  // snapshot (0) jatuh kembali ke durasi paket saat ini.
+  const durationDays = current.planDurationDays > 0 ? current.planDurationDays : current.plan.durationDays;
+  const period = computeGrantPeriod(durationDays, latestActive?.endsAt ?? null, now);
 
   let subscription: Subscription;
   try {

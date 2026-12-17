@@ -54,10 +54,26 @@ describe("area admin", () => {
   });
 
   it("setiap aksi admin memanggil requireAdminAction", () => {
-    const source = readFileSync(resolve(root, "src/lib/actions/admin.ts"), "utf8");
-    const actions = source.match(/export async function \w+Action/g) ?? [];
-    expect(actions.length).toBe(2);
-    expect(source.match(/requireAdminAction\(\)/g)?.length).toBe(actions.length);
+    for (const file of ["src/lib/actions/admin.ts", "src/lib/actions/plans.ts"]) {
+      const source = readFileSync(resolve(root, file), "utf8");
+      const actions = source.match(/export async function \w+Action/g) ?? [];
+      expect(actions.length, file).toBe(2);
+      expect(source.match(/requireAdminAction\(\)/g)?.length, file).toBe(actions.length);
+    }
+  });
+
+  it("sidebar admin memuat menu Paket dan Log", () => {
+    const nav = readFileSync(resolve(root, "src/components/admin/admin-nav.tsx"), "utf8");
+    expect(nav).toContain('href: "/admin/paket"');
+    expect(nav).toContain('href: "/admin/log"');
+    expect(nav).toContain('label: "Paket"');
+    expect(nav).toContain('label: "Log"');
+  });
+
+  it("halaman /langganan hanya memakai paket aktif", () => {
+    const page = readFileSync(resolve(root, "src/app/(app)/langganan/page.tsx"), "utf8");
+    expect(page).toContain("listActivePlans(prisma)");
+    expect(page).not.toContain("findMany({ where: { active: false");
   });
 
   it("admin tidak pernah membaca tabel data keuangan pengguna", () => {

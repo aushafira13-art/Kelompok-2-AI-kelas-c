@@ -14,7 +14,7 @@ const dbPath = join(workDir, "test.db");
 
 const raw = new DatabaseSync(dbPath);
 try {
-  for (const file of ["0001_init.sql", "0002_langganan.sql", "0003_admin.sql"]) {
+  for (const file of ["0001_init.sql", "0002_langganan.sql", "0003_admin.sql", "0004_paket.sql"]) {
     raw.exec(readFileSync(resolve(process.cwd(), "migrations", file), "utf8"));
   }
 } finally {

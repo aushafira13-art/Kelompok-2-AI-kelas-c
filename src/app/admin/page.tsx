@@ -2,6 +2,7 @@ import Link from "next/link";
 import { CreditCard, History, Inbox, Users, Wallet } from "lucide-react";
 
 import { listRecentAdminActions } from "@/lib/admin/audit";
+import { adminActionLabel } from "@/lib/admin/labels";
 import { newUserCutoff, paidRevenue } from "@/lib/admin/summary";
 import { requireAdminPage } from "@/lib/auth/admin";
 import { prisma } from "@/lib/db";
@@ -9,11 +10,6 @@ import { formatDateID, formatTimeID, wibMonthRange } from "@/lib/date";
 import { PAYMENT_STATUS, expireStalePayments } from "@/lib/payments/payments";
 import { Badge } from "@/components/ui/badge";
 import { formatRupiah } from "@/lib/utils";
-
-const ACTION_LABEL: Record<string, string> = {
-  grant_pro: "Beri Pro",
-  revoke_pro: "Cabut Pro",
-};
 
 function StatCard({
   label,
@@ -68,15 +64,16 @@ export default async function AdminHomePage() {
       prisma.payment.count({ where: { status: PAYMENT_STATUS.pending } }),
       prisma.payment.findMany({
         where: { status: PAYMENT_STATUS.paid },
-        select: { paidAt: true, plan: { select: { priceRupiah: true } } },
+        select: { paidAt: true, planPriceRupiah: true, plan: { select: { priceRupiah: true } } },
       }),
       listRecentAdminActions(prisma),
     ]);
 
-  // Pendapatan dihitung dari harga paket (Plan.priceRupiah), bukan amountRupiah
-  // yang memuat kode unik.
+  // Pendapatan dihitung dari harga paket, bukan amountRupiah yang memuat kode
+  // unik. Pakai snapshot harga saat tagihan dibuat bila ada, supaya perubahan
+  // harga paket tidak mengubah pendapatan pembayaran PAID yang lama.
   const revenueRows = paidPayments.map((payment) => ({
-    priceRupiah: payment.plan.priceRupiah,
+    priceRupiah: payment.planPriceRupiah > 0 ? payment.planPriceRupiah : payment.plan.priceRupiah,
     paidAt: payment.paidAt,
   }));
   const revenueMonth = paidRevenue(revenueRows, monthStart);
@@ -143,8 +140,8 @@ export default async function AdminHomePage() {
               <li key={action.id} className="flex items-start justify-between gap-3 px-4 py-3">
                 <div className="min-w-0">
                   <p className="truncate text-sm font-medium text-ink">
-                    {ACTION_LABEL[action.action] ?? action.action} ·{" "}
-                    {action.targetEmail ?? action.targetUserId}
+                    {adminActionLabel(action.action)} ·{" "}
+                    {action.targetLabel ?? action.targetEmail ?? action.targetUserId}
                   </p>
                   <p className="mt-0.5 text-xs text-muted">{action.note}</p>
                   <p className="mt-0.5 text-[11px] text-muted">
@@ -153,7 +150,7 @@ export default async function AdminHomePage() {
                   </p>
                 </div>
                 <Badge tone={action.action === "revoke_pro" ? "neutral" : "brand"}>
-                  {ACTION_LABEL[action.action] ?? action.action}
+                  {adminActionLabel(action.action)}
                 </Badge>
               </li>
             ))}

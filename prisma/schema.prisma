@@ -704,6 +704,11 @@ model Payment {
   uniqueCode    Int
   /// Total yang harus dibayar = priceRupiah + uniqueCode.
   amountRupiah  Int
+  /// Snapshot harga paket saat tagihan dibuat; perubahan Plan tidak mengubah
+  /// tagihan lama (PENDING maupun PAID).
+  planPriceRupiah   Int    @default(0)
+  /// Snapshot durasi paket (hari) saat tagihan dibuat; dipakai saat disetujui.
+  planDurationDays  Int    @default(0)
   /// "PENDING" | "PAID" | "REJECTED" | "EXPIRED" | "CANCELED"
   status        String    @default("PENDING")
   /// Payload QRIS dinamis (statis + nominal) untuk pembayaran ini.
@@ -747,8 +752,12 @@ model AdminAction {
   adminEmail   String
   adminUserId  String?
   /// "grant_pro" | "revoke_pro"
+  /// "grant_pro" | "revoke_pro" | "update_plan" | "delete_plan"
   action       String
+  /// Untuk aksi pengguna = id pengguna; untuk aksi paket = id paket.
   targetUserId String
+  /// Label target yang mudah dibaca (mis. kode paket) bila target bukan pengguna.
+  targetLabel  String?
   note         String
   requestKey   String   @unique
   createdAt    DateTime @default(now())

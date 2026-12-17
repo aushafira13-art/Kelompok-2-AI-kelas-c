@@ -1,7 +1,9 @@
 import "server-only";
 
-import { Prisma, type PrismaClient, type Subscription } from "@prisma/client";
+import type { PrismaClient, Subscription } from "@prisma/client";
 
+import { claimAdminAction, releaseAdminActionClaim } from "./audit";
+import { ADMIN_ACTION, type AdminActionType } from "./labels";
 import {
   SUBSCRIPTION_STATUS,
   computeGrantPeriod,
@@ -15,12 +17,8 @@ import {
  * satu baris `AdminAction`; `requestKey` unik membuat kiriman ganda idempoten.
  */
 
-export const ADMIN_ACTION = {
-  grantPro: "grant_pro",
-  revokePro: "revoke_pro",
-} as const;
-
-export type AdminActionType = (typeof ADMIN_ACTION)[keyof typeof ADMIN_ACTION];
+export { ADMIN_ACTION };
+export type { AdminActionType };
 
 export const ADMIN_NOTE_MAX_LENGTH = 200;
 
@@ -28,33 +26,8 @@ export function normalizeAdminNote(raw: string | null | undefined): string {
   return (raw ?? "").trim().slice(0, ADMIN_NOTE_MAX_LENGTH);
 }
 
-function isUniqueViolation(error: unknown): boolean {
-  return error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002";
-}
-
-type ClaimInput = {
-  adminEmail: string;
-  adminUserId: string | null;
-  action: AdminActionType;
-  targetUserId: string;
-  note: string;
-  requestKey: string;
-};
-
-/** Klaim satu baris log. `false` berarti requestKey sudah pernah diproses. */
-async function claimAction(prisma: PrismaClient, data: ClaimInput): Promise<boolean> {
-  try {
-    await prisma.adminAction.create({ data });
-    return true;
-  } catch (error) {
-    if (isUniqueViolation(error)) return false;
-    throw error;
-  }
-}
-
-async function releaseClaim(prisma: PrismaClient, requestKey: string): Promise<void> {
-  await prisma.adminAction.deleteMany({ where: { requestKey } }).catch(() => undefined);
-}
+const claimAction = claimAdminAction;
+const releaseClaim = releaseAdminActionClaim;
 
 export type GrantProParams = {
   targetUserId: string;
@@ -91,6 +64,7 @@ export async function grantProByAdmin(
     adminEmail: params.adminEmail,
     adminUserId: params.adminUserId ?? null,
     action: ADMIN_ACTION.grantPro,
+    targetLabel: null,
     targetUserId: params.targetUserId,
     note: params.note,
     requestKey: params.requestKey,
@@ -158,6 +132,7 @@ export async function revokeProByAdmin(
     adminEmail: params.adminEmail,
     adminUserId: params.adminUserId ?? null,
     action: ADMIN_ACTION.revokePro,
+    targetLabel: null,
     targetUserId: params.targetUserId,
     note: params.note,
     requestKey: params.requestKey,
