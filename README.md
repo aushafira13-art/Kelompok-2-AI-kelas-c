@@ -240,6 +240,36 @@ unik dan mengisi `grantedAt`. Bila langkah perpanjangan gagal, panggil
 `approvePayment` lagi — tidak akan memperpanjang dua kali. Perpanjangan
 menyambung dari `endsAt` langganan yang masih aktif.
 
+Halaman dan pembatasan fitur:
+
+| Rute / modul | Isi |
+| --- | --- |
+| `/langganan` | Daftar paket dari tabel `Plan` (Gratis, Pro Bulanan, Pro Tahunan), status langganan saat ini, tombol berlangganan lewat Server Action. |
+| `/langganan/bayar/[id]` | QR dinamis SVG (`qrcode-generator@2.0.4`, JS murni tanpa canvas/native), nominal total + keterangan "termasuk kode unik Rp…", hitung mundur 30 menit, tombol buat ulang saat kedaluwarsa, kolom catatan opsional (maks 200 karakter), status dicek ulang dari server tiap 15 detik. Bila `QRIS_STATIC` kosong tampil pesan ramah. |
+| `/admin/pembayaran` | Khusus email di `ADMIN_EMAILS`. Pemeriksaan di server pada halaman (`requireAdminPage`) dan aksi (`requireAdminAction`); non-admin dapat 404. Daftar PENDING dengan tombol Setujui/Tolak + riwayat terbaru. |
+| `src/lib/subscription/access.ts` | Satu-satunya helper pembatasan: `isPro(user)`, `getMembership(user)`, `requirePro(user, fitur)`, `PRO_FEATURES`, `PRO_FEATURE_MESSAGES`. |
+| `src/lib/subscription/limits.ts` | `FREE_ACTIVE_PRODUCT_LIMIT = 20`, `activeProductLimit`, `canActivateProduct`. |
+| `src/components/subscription/locked-feature.tsx` | Kartu pengganti fitur terkunci; data lama tetap tampil, hanya pembuatan/pengubahan baru yang diblokir dan diarahkan ke `/langganan?fitur=<kunci>`. |
+
+Pembagian paket:
+
+| Fitur | Gratis | Pro |
+| --- | --- | --- |
+| Mahasiswa dasar (transaksi, split bill, utang, prediksi) | ✅ | ✅ |
+| Usaha dasar (kasir, produk, nota, laporan harian) | ✅ | ✅ |
+| Produk aktif | maks 20 | tanpa batas |
+| Anggaran acara & ekspor CSV | 🔒 | ✅ |
+| Laporan mingguan & bulanan | 🔒 | ✅ |
+| HPP, pre-order, tutup kasir | 🔒 | ✅ |
+
+Data yang sudah ada tidak dihapus saat langganan berakhir; hanya pembuatan baru
+di fitur Pro yang diblokir. Lencana `Gratis`/`Pro` tampil di area profil
+(`AppShell`) dan di `/pengaturan`.
+
+Tes: `src/lib/subscription/{limits,access}.test.ts`, `src/lib/auth/admin.test.ts`,
+dan `src/lib/actions/subscriptions.test.ts` (pakai SQLite sementara dari
+`src/test/payment-db.ts`, tidak menyentuh DB dev/D1).
+
 ## Prediksi uang saku & peringatan dini
 
 Semua angka dihitung di `src/lib/forecast` — fungsi murni tanpa Prisma dan tanpa

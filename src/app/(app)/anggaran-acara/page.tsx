@@ -7,6 +7,7 @@ import { getEventBudget, listEventBudgets } from "@/lib/queries/eventbudget";
 import { EVENT_BUDGET_TEMPLATES } from "@/lib/eventbudget/templates";
 import { formatDateID } from "@/lib/date";
 import { formatRupiah } from "@/lib/utils";
+import { isPro, PRO_FEATURES, proFeatureMessage } from "@/lib/subscription/access";
 import { Badge } from "@/components/ui/badge";
 import { buttonClasses } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -26,6 +27,8 @@ export default async function EventBudgetPage({
   const query = await searchParams;
   const rawId = query.id;
   const editId = Array.isArray(rawId) ? rawId[0] : rawId;
+  const pro = await isPro(user);
+  if (editId && !pro) redirect(`/langganan?fitur=${PRO_FEATURES.eventBudget}`);
 
   const [budgets, editing] = await Promise.all([
     listEventBudgets(user.id),
@@ -92,18 +95,22 @@ export default async function EventBudgetPage({
                 </dl>
 
                 <div className="mt-2 flex items-center gap-1">
-                  <Link
-                    href={`/anggaran-acara?id=${budget.id}`}
-                    className={buttonClasses({ variant: "secondary", size: "md", className: "flex-1" })}
-                  >
-                    <PencilLine className="h-4 w-4" aria-hidden="true" /> Edit
-                  </Link>
-                  <a
-                    href={`/anggaran-acara/${budget.id}/csv`}
-                    className={buttonClasses({ variant: "outline", size: "md", className: "flex-1" })}
-                  >
-                    <Download className="h-4 w-4" aria-hidden="true" /> CSV
-                  </a>
+                  {pro ? (
+                    <>
+                      <Link
+                        href={`/anggaran-acara?id=${budget.id}`}
+                        className={buttonClasses({ variant: "secondary", size: "md", className: "flex-1" })}
+                      >
+                        <PencilLine className="h-4 w-4" aria-hidden="true" /> Edit
+                      </Link>
+                      <a
+                        href={`/anggaran-acara/${budget.id}/csv`}
+                        className={buttonClasses({ variant: "outline", size: "md", className: "flex-1" })}
+                      >
+                        <Download className="h-4 w-4" aria-hidden="true" /> CSV
+                      </a>
+                    </>
+                  ) : null}
                   <DeleteBudgetButton id={budget.id} name={budget.name} />
                 </div>
               </li>
@@ -119,12 +126,28 @@ export default async function EventBudgetPage({
         />
       ) : null}
 
-      <section className="space-y-2">
-        <h2 className="px-1 text-sm font-semibold text-ink">
-          {editing ? "Edit anggaran" : "Buat anggaran baru"}
-        </h2>
-        <EventBudgetEditor budget={editing} templates={EVENT_BUDGET_TEMPLATES} />
-      </section>
+      {pro ? (
+        <section className="space-y-2">
+          <h2 className="px-1 text-sm font-semibold text-ink">
+            {editing ? "Edit anggaran" : "Buat anggaran baru"}
+          </h2>
+          <EventBudgetEditor budget={editing} templates={EVENT_BUDGET_TEMPLATES} />
+        </section>
+      ) : (
+        <section className="card space-y-2 p-4">
+          <div className="flex items-center gap-2">
+            <h2 className="text-sm font-semibold text-ink">Buat anggaran baru</h2>
+            <Badge tone="warning">Pro</Badge>
+          </div>
+          <p className="text-xs text-muted">{proFeatureMessage(PRO_FEATURES.eventBudget)}</p>
+          <Link
+            href="/langganan"
+            className={buttonClasses({ variant: "primary", size: "md", className: "w-full" })}
+          >
+            Lihat paket Pro
+          </Link>
+        </section>
+      )}
     </div>
   );
 }

@@ -262,6 +262,34 @@ keamanan, uji aksesibilitas, dokumentasi operasional, dan deploy produksi.
 
 Status: **belum**
 
+## Fase 8 — Langganan berbayar (QRIS dinamis + persetujuan admin)
+
+Status: **selesai** (branch `fase-langganan`).
+
+- Fondasi: parser TLV/CRC16 QRIS (`src/lib/payments/qris.ts`), ubah statis → dinamis
+  dengan nominal + kode unik 101-999, kedaluwarsa 30 menit, maks 5 PENDING per
+  pengguna, `approvePayment` idempoten tanpa `$transaction`, provider
+  `manual-qris` + registry, migrasi `0002_langganan.sql` (tabel `Plan`,
+  `Subscription`, `Payment` + 2 paket bawaan).
+- Skrip: `qris-import.mjs` (decode PNG/JPG di luar repo, hanya cetak panjang teks
+  dan 6 karakter pertama), `admin-emails.mjs`, `dev-vars.mjs`.
+- UI: `/langganan` (paket dari tabel `Plan`, status, tombol berlangganan),
+  `/langganan/bayar/[id]` (QR SVG `qrcode-generator@2.0.4`, nominal + "termasuk
+  kode unik Rp…", hitung mundur, buat ulang saat kedaluwarsa, catatan opsional,
+  status dari server, pesan ramah bila `QRIS_STATIC` kosong), `/admin/pembayaran`
+  (khusus `ADMIN_EMAILS`, cek server di halaman & aksi, non-admin 404, daftar
+  PENDING + riwayat).
+- Pembatasan fitur lewat satu helper `isPro(user)` di
+  `src/lib/subscription/access.ts`: Gratis = mahasiswa dasar + usaha dasar dengan
+  maks 20 produk aktif; Pro = anggaran acara, ekspor CSV, produk tanpa batas,
+  laporan mingguan/bulanan, HPP, pre-order, tutup kasir. Fitur terkunci
+  mengarahkan ke `/langganan?fitur=<kunci>`; data lama tetap tampil, hanya
+  pembuatan/pengubahan baru yang diblokir. Lencana Gratis/Pro di `AppShell` dan
+  `/pengaturan`.
+- Tes: `limits.test.ts`, `access.test.ts`, `admin.test.ts`, `subscriptions.test.ts`
+  (isPro, batas 20 produk, otorisasi admin, setujui idempoten, penolakan
+  non-admin, buat ulang, catatan) dengan SQLite sementara `src/test/payment-db.ts`.
+
 ## Catatan urutan
 
 - Fase 2 sengaja tidak memakai AI agar pencatatan bisa dipakai offline/murah;

@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { requireOnboardedUser } from "@/lib/auth/current-user";
 import { getBusinessSettings, getReportData } from "@/lib/queries/business";
 import { getTemplate } from "@/lib/business/templates";
 import { dailyRevenue } from "@/lib/business/range";
 import { formatDateID } from "@/lib/date";
 import { formatRupiah } from "@/lib/utils";
+import { isPro, PRO_FEATURES } from "@/lib/subscription/access";
 import { Badge } from "@/components/ui/badge";
 import { RevenueChart } from "@/components/business/revenue-chart";
 
@@ -28,6 +30,8 @@ export default async function LaporanPage({
   const params = await searchParams;
   const raw = Array.isArray(params.periode) ? params.periode[0] : params.periode;
   const period: Period = PERIODS.some((item) => item.value === raw) ? (raw as Period) : "day";
+  const pro = await isPro(user);
+  if (period !== "day" && !pro) redirect(`/langganan?fitur=${PRO_FEATURES.weeklyMonthlyReport}`);
 
   const [data, settings] = await Promise.all([getReportData(user.id, period), getBusinessSettings(user.id)]);
   const template = getTemplate(settings.businessType);
@@ -51,19 +55,23 @@ export default async function LaporanPage({
       </header>
 
       <div className="flex gap-1.5 overflow-x-auto no-scrollbar">
-        {PERIODS.map((item) => (
-          <Link
-            key={item.value}
-            href={`/usaha/laporan?periode=${item.value}`}
-            className={
-              item.value === period
-                ? "flex h-9 shrink-0 items-center rounded-full bg-ink px-3.5 text-xs font-semibold text-surface"
-                : "flex h-9 shrink-0 items-center rounded-full border border-line bg-surface px-3.5 text-xs font-semibold text-muted"
-            }
-          >
-            {item.label}
-          </Link>
-        ))}
+        {PERIODS.map((item) => {
+          const locked = item.value !== "day" && !pro;
+          return (
+            <Link
+              key={item.value}
+              href={locked ? `/langganan?fitur=${PRO_FEATURES.weeklyMonthlyReport}` : `/usaha/laporan?periode=${item.value}`}
+              className={
+                item.value === period
+                  ? "flex h-9 shrink-0 items-center gap-1 rounded-full bg-ink px-3.5 text-xs font-semibold text-surface"
+                  : "flex h-9 shrink-0 items-center gap-1 rounded-full border border-line bg-surface px-3.5 text-xs font-semibold text-muted"
+              }
+            >
+              {item.label}
+              {locked ? <span className="text-[10px] font-bold">PRO</span> : null}
+            </Link>
+          );
+        })}
       </div>
 
       <section className="card p-4">

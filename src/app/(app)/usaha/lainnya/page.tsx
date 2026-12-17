@@ -15,6 +15,7 @@ import {
 import { requireOnboardedUser } from "@/lib/auth/current-user";
 import { getBusinessSettings } from "@/lib/queries/business";
 import { getTemplate } from "@/lib/business/templates";
+import { isPro, PRO_FEATURES, type ProFeatureKey } from "@/lib/subscription/access";
 import { Badge } from "@/components/ui/badge";
 
 export const metadata: Metadata = { title: "Lainnya" };
@@ -23,9 +24,19 @@ export default async function LainnyaPage() {
   const user = await requireOnboardedUser();
   const settings = await getBusinessSettings(user.id);
   const template = getTemplate(settings.businessType);
+  const pro = await isPro(user);
 
-  const items = [
-    { href: "/usaha/hpp", label: "HPP", desc: "Hitung modal dari resep dan bahan", icon: Calculator },
+  type MenuItem = {
+    href: string;
+    label: string;
+    desc: string;
+    icon: typeof Archive;
+    /** Kunci fitur Pro; bila terkunci, tautan diarahkan ke /langganan. */
+    proFeature?: ProFeatureKey;
+  };
+
+  const rawItems: (MenuItem | null)[] = [
+    { href: "/usaha/hpp", label: "HPP", desc: "Hitung modal dari resep dan bahan", icon: Calculator, proFeature: PRO_FEATURES.hpp },
     template.features.stock !== "off"
       ? { href: "/usaha/stok", label: "Stok", desc: "Isi ulang dan koreksi barang", icon: Archive }
       : null,
@@ -35,13 +46,15 @@ export default async function LainnyaPage() {
           label: "Pesanan",
           desc: template.features.preorder ? "Pre-order per tanggal ambil" : "Order yang belum selesai",
           icon: ClipboardList,
+          proFeature: template.features.preorder ? PRO_FEATURES.preorder : undefined,
         }
       : null,
     { href: "/usaha/pengeluaran", label: "Pengeluaran", desc: "Catat biaya operasional harian", icon: Coins },
-    { href: "/usaha/tutup-kasir", label: "Tutup kasir", desc: "Cocokkan uang tunai di laci", icon: Wallet },
+    { href: "/usaha/tutup-kasir", label: "Tutup kasir", desc: "Cocokkan uang tunai di laci", icon: Wallet, proFeature: PRO_FEATURES.cashClose },
     { href: "/usaha/profil", label: "Profil usaha", desc: "Nama, kontak, rekening, QRIS", icon: Store },
     { href: "/pengaturan", label: "Pengaturan", desc: "Mode aplikasi dan alat pribadi", icon: Settings },
-  ].filter((item): item is NonNullable<typeof item> => item !== null);
+  ];
+  const items = rawItems.filter((item): item is MenuItem => item !== null);
 
   return (
     <div className="space-y-4">
@@ -55,9 +68,11 @@ export default async function LainnyaPage() {
       <ul className="card divide-y divide-line overflow-hidden">
         {items.map((item) => {
           const Icon = item.icon;
+          const locked = Boolean(item.proFeature) && !pro;
+          const href = locked ? `/langganan?fitur=${item.proFeature}` : item.href;
           return (
             <li key={item.href}>
-              <Link href={item.href} className="flex min-h-[60px] items-center gap-3 px-4 py-3 hover:bg-surface-2">
+              <Link href={href} className="flex min-h-[60px] items-center gap-3 px-4 py-3 hover:bg-surface-2">
                 <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand-strong dark:text-brand">
                   <Icon className="h-4.5 w-4.5" aria-hidden="true" />
                 </span>
@@ -65,6 +80,9 @@ export default async function LainnyaPage() {
                   <span className="block text-sm font-semibold text-ink">{item.label}</span>
                   <span className="block text-[11px] text-muted">{item.desc}</span>
                 </span>
+                {item.proFeature ? (
+                  <Badge tone={locked ? "warning" : "brand"}>{locked ? "Pro · terkunci" : "Pro"}</Badge>
+                ) : null}
               </Link>
             </li>
           );

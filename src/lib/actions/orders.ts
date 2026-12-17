@@ -19,6 +19,7 @@ import {
 } from "@/lib/business/orders";
 import { writeSale } from "@/lib/business/sale-writer";
 import { nextSequence } from "@/lib/business/nota";
+import { isPro, PRO_FEATURES, proFeatureMessage } from "@/lib/subscription/access";
 import type { BusinessActionResult } from "@/lib/actions/business";
 
 function text(formData: FormData, key: string): string {
@@ -50,6 +51,9 @@ export async function saveOrderAction(
   formData: FormData,
 ): Promise<BusinessActionResult> {
   const user = await requireOnboardedUser();
+  if (!(await isPro(user))) {
+    return { ok: false, error: proFeatureMessage(PRO_FEATURES.preorder) ?? "Pre-order termasuk fitur Pro." };
+  }
 
   let itemsRaw: unknown = [];
   try {

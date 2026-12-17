@@ -9,8 +9,11 @@ import { getCategoriesWithCounts } from "@/lib/queries/transactions";
 import { getBudgetSettings } from "@/lib/queries/forecast";
 import { getPaymentInfoRaw } from "@/lib/queries/splitbill";
 import { getBusinessSettings } from "@/lib/queries/business";
+import { getMembership } from "@/lib/subscription/access";
+import { formatDateID } from "@/lib/date";
 import { parsePaymentInfo } from "@/lib/splitbill/share";
 import { formatRupiah } from "@/lib/utils";
+import { buttonClasses } from "@/components/ui/button";
 import { AiStatusCard } from "@/components/ai/ai-status-card";
 import { AllowanceForm } from "@/components/settings/allowance-form";
 import { CategoryManager } from "@/components/settings/category-manager";
@@ -30,6 +33,7 @@ export default async function SettingsPage() {
   const budget = await getBudgetSettings(user);
   const paymentInfo = parsePaymentInfo(await getPaymentInfoRaw(user.id));
   const business = await getBusinessSettings(user.id);
+  const membership = await getMembership(user);
   const isTrader = business.mode === "pedagang";
   const personal = !isTrader || business.showPersonalTools;
 
@@ -39,6 +43,25 @@ export default async function SettingsPage() {
         <h1 className="text-2xl font-bold tracking-tight text-ink">Pengaturan</h1>
         <p className="mt-1 text-sm text-muted">Profil, tampilan, layanan AI, dan data akunmu.</p>
       </header>
+
+      <section className="card flex items-center justify-between gap-3 p-5">
+        <div className="min-w-0">
+          <div className="flex items-center gap-2">
+            <h2 className="text-sm font-semibold text-ink">Paket langganan</h2>
+            <Badge tone={membership.pro ? "brand" : "neutral"}>
+              {membership.pro ? "Pro" : "Gratis"}
+            </Badge>
+          </div>
+          <p className="mt-1 text-xs text-muted">
+            {membership.pro && membership.endsAt
+              ? `Pro aktif sampai ${formatDateID(membership.endsAt)}.`
+              : "Paket Gratis — fitur dasar tetap gratis."}
+          </p>
+        </div>
+        <Link href="/langganan" className={buttonClasses({ variant: "outline", size: "sm" })}>
+          Lihat paket
+        </Link>
+      </section>
 
       <section id="mode" className="card scroll-mt-20 p-5">
         <div className="flex items-start justify-between gap-2">

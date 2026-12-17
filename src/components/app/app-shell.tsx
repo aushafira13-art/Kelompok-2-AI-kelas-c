@@ -4,14 +4,17 @@ import type { CurrentUser } from "@/lib/auth/current-user";
 import { logoutAction } from "@/lib/auth/actions";
 import { initials } from "@/lib/utils";
 import { Wordmark } from "@/components/ui/logo";
+import { Badge } from "@/components/ui/badge";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { BottomNav, SidebarNav } from "@/components/app/nav";
 
 export function AppShell({
   user,
+  pro,
   children,
 }: {
   user: CurrentUser;
+  pro: boolean;
   children: React.ReactNode;
 }) {
   const isTrader = user.mode === "pedagang";
@@ -36,6 +39,13 @@ export function AppShell({
             <div className="min-w-0">
               <p className="truncate text-sm font-semibold text-ink">{user.name}</p>
               <p className="truncate text-xs text-muted">{user.email}</p>
+              <Link
+                href="/langganan"
+                aria-label="Lihat paket langganan"
+                className="mt-1 inline-flex"
+              >
+                <Badge tone={pro ? "brand" : "neutral"}>{pro ? "Pro" : "Gratis"}</Badge>
+              </Link>
             </div>
           </div>
           <div className="flex items-center justify-between">

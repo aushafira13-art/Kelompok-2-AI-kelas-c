@@ -6,6 +6,7 @@ import { requireOnboardedUser } from "@/lib/auth/current-user";
 import { getBusinessSettings, getProducts, listCustomers } from "@/lib/queries/business";
 import { getTemplate } from "@/lib/business/templates";
 import { wibDayKey } from "@/lib/business/range";
+import { isPro, PRO_FEATURES } from "@/lib/subscription/access";
 import { OrderForm } from "@/components/business/order-form";
 
 export const metadata: Metadata = { title: "Pesanan baru" };
@@ -15,6 +16,7 @@ export default async function PesananBaruPage() {
   const settings = await getBusinessSettings(user.id);
   const template = getTemplate(settings.businessType);
   if (!template.features.preorder) redirect("/usaha/pesanan");
+  if (!(await isPro(user))) redirect(`/langganan?fitur=${PRO_FEATURES.preorder}`);
 
   const [products, customers] = await Promise.all([getProducts(user.id), listCustomers(user.id)]);
 

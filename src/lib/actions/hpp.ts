@@ -8,6 +8,7 @@ import { computeHpp } from "@/lib/hpp/calc";
 import { hppDb } from "@/lib/hpp/store";
 import { hppRecipeSchema } from "@/lib/hpp/validation";
 import { formatRupiah } from "@/lib/utils";
+import { isPro, PRO_FEATURES, proFeatureMessage } from "@/lib/subscription/access";
 import type { BusinessActionResult } from "@/lib/actions/business";
 
 function revalidateHpp(productId?: string) {
@@ -36,6 +37,9 @@ export async function saveHppRecipeAction(
   formData: FormData,
 ): Promise<BusinessActionResult> {
   const user = await requireOnboardedUser();
+  if (!(await isPro(user))) {
+    return { ok: false, error: proFeatureMessage(PRO_FEATURES.hpp) ?? "HPP termasuk fitur Pro." };
+  }
   const apply = String(formData.get("apply") ?? "") === "1";
   const parsed = hppRecipeSchema.safeParse({
     productId: formData.get("productId"),

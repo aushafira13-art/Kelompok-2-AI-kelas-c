@@ -1,6 +1,7 @@
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { getEventBudget } from "@/lib/queries/eventbudget";
 import { budgetCsvRows, toCsv } from "@/lib/eventbudget/calc";
+import { isPro, PRO_FEATURES } from "@/lib/subscription/access";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -22,6 +23,12 @@ export async function GET(_request: Request, { params }: { params: Promise<{ bud
   }
   if (user.mode !== "mahasiswa") {
     return new Response("Anggaran acara hanya tersedia di mode mahasiswa.", { status: 403 });
+  }
+  if (!(await isPro(user))) {
+    return new Response(null, {
+      status: 303,
+      headers: { Location: `/langganan?fitur=${PRO_FEATURES.csvExport}` },
+    });
   }
 
   const { budgetId } = await params;

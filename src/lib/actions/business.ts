@@ -2,6 +2,7 @@
 
 import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { requireOnboardedUser } from "@/lib/auth/current-user";
 import { endOfWIBDay, fromDateInputValue, isValidDateInput, startOfWIBDay } from "@/lib/date";
@@ -27,6 +28,8 @@ import { canTransitionOrder, isOrderStatus } from "@/lib/business/status";
 import { getTemplate } from "@/lib/business/templates";
 import { wibDayKey } from "@/lib/business/range";
 import { cashCloseSummary } from "@/lib/business/report";
+import { isPro, PRO_FEATURES, proFeatureMessage } from "@/lib/subscription/access";
+import { activeProductLimit, canActivateProduct } from "@/lib/subscription/limits";
 
 export type BusinessActionResult = {
   ok: boolean;
@@ -151,6 +154,18 @@ export async function saveProductAction(
     if (!existing) return { ok: false, error: "Produk tidak ditemukan." };
     await prisma.businessProduct.update({ where: { id }, data: parsed.data });
   } else {
+    const pro = await isPro(user);
+    if (!pro) {
+      const activeCount = await prisma.businessProduct.count({
+        where: { userId: user.id, isArchived: false },
+      });
+      if (!canActivateProduct(pro, activeCount)) {
+        return {
+          ok: false,
+          error: `${proFeatureMessage(PRO_FEATURES.unlimitedProducts)} (aktif ${activeCount} dari ${activeProductLimit(false)}.)`,
+        };
+      }
+    }
     await prisma.businessProduct.create({ data: { userId: user.id, ...parsed.data } });
   }
 
@@ -164,6 +179,17 @@ export async function setProductArchivedAction(formData: FormData): Promise<void
   const archived = String(formData.get("archived") ?? "") === "1";
   const product = await prisma.businessProduct.findFirst({ where: { id, userId: user.id }, select: { id: true } });
   if (!product) return;
+  if (!archived) {
+    const pro = await isPro(user);
+    if (!pro) {
+      const activeCount = await prisma.businessProduct.count({
+        where: { userId: user.id, isArchived: false },
+      });
+      if (!canActivateProduct(pro, activeCount)) {
+        redirect(`/langganan?fitur=${PRO_FEATURES.unlimitedProducts}`);
+      }
+    }
+  }
   await prisma.businessProduct.update({ where: { id }, data: { isArchived: archived } });
   revalidateBusiness();
 }
@@ -581,6 +607,9 @@ export async function saveCashCloseAction(
   formData: FormData,
 ): Promise<BusinessActionResult> {
   const user = await requireOnboardedUser();
+  if (!(await isPro(user))) {
+    return { ok: false, error: proFeatureMessage(PRO_FEATURES.cashClose) ?? "Tutup kasir termasuk fitur Pro." };
+  }
   const parsed = cashCloseSchema.safeParse({
     countedCash: numberField(formData, "countedCash"),
     note: text(formData, "note"),

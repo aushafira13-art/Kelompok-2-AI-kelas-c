@@ -6,15 +6,32 @@ import { getBusinessSettings } from "@/lib/queries/business";
 import { getHppOverview } from "@/lib/queries/hpp";
 import { getTemplate } from "@/lib/business/templates";
 import { formatRupiah } from "@/lib/utils";
+import { isPro, PRO_FEATURES } from "@/lib/subscription/access";
 import { Badge } from "@/components/ui/badge";
+import { LockedFeature } from "@/components/subscription/locked-feature";
 
 export const metadata: Metadata = { title: "HPP" };
 
 export default async function HppPage() {
   const user = await requireOnboardedUser();
+  const pro = await isPro(user);
   const [settings, overview] = await Promise.all([getBusinessSettings(user.id), getHppOverview(user.id)]);
   const template = getTemplate(settings.businessType);
   const withRecipe = overview.filter((row) => row.hasRecipe).length;
+
+  if (!pro) {
+    return (
+      <div className="space-y-4">
+        <header>
+          <h1 className="text-xl font-bold text-ink">HPP</h1>
+          <p className="mt-0.5 text-xs text-muted">
+            Hitung modal satu {template.itemNoun.toLowerCase()} dari resep, kemasan, tenaga kerja, dan biaya lain.
+          </p>
+        </header>
+        <LockedFeature feature={PRO_FEATURES.hpp} title="Kalkulator HPP" />
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-4">

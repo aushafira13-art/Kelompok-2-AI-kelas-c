@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { requireOnboardedUser } from "@/lib/auth/current-user";
 import { eventBudgetDb } from "@/lib/eventbudget/store";
 import { eventBudgetSchema, parseComponentsJson } from "@/lib/eventbudget/validation";
+import { requirePro } from "@/lib/subscription/access";
 import { fieldErrorsFrom } from "@/lib/validation";
 
 export type EventBudgetFormState = {
@@ -27,6 +28,7 @@ export async function saveEventBudgetAction(
 ): Promise<EventBudgetFormState> {
   const user = await requireOnboardedUser();
   if (!canUseEventBudget(user.mode)) return { error: "Anggaran acara hanya tersedia di mode mahasiswa." };
+  await requirePro(user, "eventBudget");
 
   const parsed = eventBudgetSchema.safeParse({
     id: String(formData.get("id") ?? ""),

@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { requireOnboardedUser } from "@/lib/auth/current-user";
 import { getBusinessSettings, getProducts } from "@/lib/queries/business";
 import { getTemplate } from "@/lib/business/templates";
 import { setProductArchivedAction } from "@/lib/actions/business";
+import { isPro, PRO_FEATURES } from "@/lib/subscription/access";
+import { activeProductLimit } from "@/lib/subscription/limits";
 import { ProductManager } from "@/components/business/product-manager";
 import { formatRupiah } from "@/lib/utils";
 
@@ -10,7 +13,11 @@ export const metadata: Metadata = { title: "Produk" };
 
 export default async function ProdukPage() {
   const user = await requireOnboardedUser();
-  const [settings, all] = await Promise.all([getBusinessSettings(user.id), getProducts(user.id, { includeArchived: true })]);
+  const [settings, all, pro] = await Promise.all([
+    getBusinessSettings(user.id),
+    getProducts(user.id, { includeArchived: true }),
+    isPro(user),
+  ]);
   const template = getTemplate(settings.businessType);
   const active = all.filter((product) => !product.isArchived);
   const archived = all.filter((product) => product.isArchived);
@@ -21,6 +28,21 @@ export default async function ProdukPage() {
         <h1 className="text-xl font-bold text-ink">{template.itemNoun}</h1>
         <p className="mt-0.5 text-xs text-muted">{template.tagline}</p>
       </header>
+
+      {!pro ? (
+        <div className="card flex items-center justify-between gap-3 p-3">
+          <p className="text-xs text-muted">
+            Paket Gratis: <span className="font-semibold text-ink">{active.length}</span> dari{" "}
+            {activeProductLimit(false)} produk aktif. Produk tanpa batas ada di paket Pro.
+          </p>
+          <Link
+            href={`/langganan?fitur=${PRO_FEATURES.unlimitedProducts}`}
+            className="shrink-0 text-xs font-semibold text-brand-strong dark:text-brand"
+          >
+            Upgrade
+          </Link>
+        </div>
+      ) : null}
 
       <ProductManager
         products={active}

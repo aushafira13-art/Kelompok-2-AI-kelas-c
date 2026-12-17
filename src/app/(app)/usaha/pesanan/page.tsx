@@ -28,6 +28,7 @@ import { addDays, formatDateID, formatTimeID } from "@/lib/date";
 import { wibDayKey } from "@/lib/business/range";
 import { whatsappLink } from "@/lib/splitbill/share";
 import { formatRupiah } from "@/lib/utils";
+import { isPro, PRO_FEATURES } from "@/lib/subscription/access";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonClasses } from "@/components/ui/button";
 
@@ -66,6 +67,8 @@ export default async function PesananPage({
   }
 
   const { tanggal } = await searchParams;
+  const pro = await isPro(user);
+  const newOrderHref = pro ? "/usaha/pesanan/baru" : `/langganan?fitur=${PRO_FEATURES.preorder}`;
   const [{ key, start, orders }, profile] = await Promise.all([
     listOrdersByDay(user.id, tanggal),
     getBusinessProfile(user.id),
@@ -89,7 +92,7 @@ export default async function PesananPage({
             {orders.length} pesanan untuk {formatDateID(start, { weekday: "long", day: "numeric", month: "long" })}
           </p>
         </div>
-        <Link href="/usaha/pesanan/baru" className={buttonClasses({ size: "md", className: "shrink-0" })}>
+        <Link href={newOrderHref} className={buttonClasses({ size: "md", className: "shrink-0" })}>
           <Plus className="h-4 w-4" aria-hidden="true" />
           Baru
         </Link>
@@ -141,7 +144,7 @@ export default async function PesananPage({
         <div className="card p-4">
           <p className="text-sm font-medium text-ink">Belum ada pesanan di tanggal ini</p>
           <p className="mt-1 text-xs text-muted">Catat pre-order supaya tanggal ambil dan DP-nya tidak lupa.</p>
-          <Link href="/usaha/pesanan/baru" className={buttonClasses({ size: "md", className: "mt-3 w-full" })}>
+          <Link href={newOrderHref} className={buttonClasses({ size: "md", className: "mt-3 w-full" })}>
             <Plus className="h-4 w-4" aria-hidden="true" />
             Buat pesanan
           </Link>
