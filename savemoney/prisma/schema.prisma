@@ -1,0 +1,767 @@
+generator client {
+  provider = "prisma-client-js"
+  // Driver adapter wajib untuk D1. Di Prisma 6.19 fitur ini sudah tidak
+  // memerlukan preview flag, tetapi dibiarkan eksplisit agar jelas niatnya.
+  previewFeatures = ["driverAdapters"]
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// Catatan: SQLite tidak mendukung enum Prisma, jadi field bertipe terbatas
+// disimpan sebagai String dan divalidasi dengan Zod di sisi server.
+// Semua nilai uang disimpan sebagai Int rupiah (tanpa sen) agar aman saat
+// migrasi ke PostgreSQL nanti.
+
+model User {
+  id                String    @id @default(cuid())
+  email             String    @unique
+  name              String
+  passwordHash      String
+  monthlyIncome     Int       @default(0)
+  incomeDay         Int       @default(1)
+  /// "mahasiswa" | "pedagang" — menentukan beranda dan navigasi.
+  mode              String    @default("mahasiswa")
+  /// "warung" | "laundry" | "makanan" | "lainnya" — hanya istilah & fitur UI.
+  businessType      String    @default("lainnya")
+  /// Pedagang bisa menyalakan lagi fitur personal (prediksi uang saku, split bill).
+  showPersonalTools Boolean   @default(true)
+  onboardedAt       DateTime?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  categories       Category[]
+  transactions     Transaction[]
+  incomes          Income[]
+  budgets          Budget[]
+  merchantRules    MerchantRule[]
+  settings         UserSettings?
+  usageCounters    UsageCounter[]
+  contacts         Contact[]
+  splitBills       SplitBill[]
+  debts            Debt[]
+  businessProfile  BusinessProfile?
+  products         BusinessProduct[]
+  customers        BusinessCustomer[]
+  sales            BusinessSale[]
+  stockMovements   StockMovement[]
+  businessExpenses BusinessExpense[]
+  cashCloses       BusinessCashClose[]
+  hppRecipes       HppRecipe[]
+  orders           BusinessOrder[]
+  eventBudgets     EventBudget[]
+  subscriptions    Subscription[]
+  payments         Payment[]
+}
+
+model UserSettings {
+  id                   String   @id @default(cuid())
+  userId               String   @unique
+  theme                String   @default("system")
+  aiConsent            Boolean  @default(false)
+  smallExpenseReminder Boolean  @default(true)
+  reminderTime         String   @default("20:00")
+  paymentInfo          String? // JSON: rekening/e-wallet untuk tagihan
+  updatedAt            DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Category {
+  id         String   @id @default(cuid())
+  userId     String
+  slug       String
+  name       String
+  icon       String   @default("🛒")
+  color      String   @default("#0f9d76")
+  sortOrder  Int      @default(0)
+  isArchived Boolean  @default(false)
+  createdAt  DateTime @default(now())
+
+  user          User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  transactions  Transaction[]
+  budgets       Budget[]
+  merchantRules MerchantRule[]
+
+  @@unique([userId, slug])
+  @@index([userId])
+}
+
+model Transaction {
+  id           String   @id @default(cuid())
+  userId       String
+  categoryId   String?
+  amount       Int
+  type         String   @default("personal") // personal | business
+  source       String   @default("manual") // manual | quick | voice | receipt
+  date         DateTime
+  merchant     String?
+  note         String?
+  rawInput     String?
+  aiConfidence Float?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  category Category? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+
+  @@index([userId, date])
+  @@index([userId, categoryId])
+  @@index([userId, type, date])
+}
+
+model Income {
+  id          String   @id @default(cuid())
+  userId      String
+  amount      Int
+  label       String   @default("Uang saku")
+  date        DateTime
+  isRecurring Boolean  @default(true)
+  note        String?
+  createdAt   DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, date])
+}
+
+model Budget {
+  id         String   @id @default(cuid())
+  userId     String
+  categoryId String
+  period     String // "2026-11"
+  amount     Int
+  createdAt  DateTime @default(now())
+
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  category Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, categoryId, period])
+  @@index([userId, period])
+}
+
+model MerchantRule {
+  id            String   @id @default(cuid())
+  userId        String
+  merchantKey   String // nama merchant ternormalisasi (lowercase, tanpa simbol)
+  merchantLabel String
+  categoryId    String
+  hitCount      Int      @default(0)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  category Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, merchantKey])
+}
+
+/// Penghitung pemakaian AI per pengguna per fitur per hari (zona WIB).
+/// Dipakai untuk menampilkan pemakaian dan menegakkan kuota harian.
+model UsageCounter {
+  id        String   @id @default(cuid())
+  userId    String
+  feature   String // interpret | receipt
+  day       String // YYYY-MM-DD (WIB)
+  calls     Int      @default(0)
+  failures  Int      @default(0)
+  tokensIn  Int      @default(0)
+  tokensOut Int      @default(0)
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, feature, day])
+  @@index([userId, day])
+}
+
+// ─────────────────────────────────────────────────────────────
+// Fase 4: kontak, split bill, utang-piutang
+// ─────────────────────────────────────────────────────────────
+
+/// Teman/kontak untuk split bill dan utang. Nomor WhatsApp opsional.
+model Contact {
+  id        String   @id @default(cuid())
+  userId    String
+  name      String
+  phone     String? // dinormalisasi 62xxxxxxxxxx
+  note      String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user         User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  participants SplitParticipant[]
+  debts        Debt[]
+
+  @@unique([userId, name])
+  @@index([userId])
+}
+
+/// Satu acara/tagihan yang dibagi. Nominal disimpan sebagai hasil hitungan kode.
+model SplitBill {
+  id             String   @id @default(cuid())
+  userId         String
+  title          String
+  date           DateTime
+  splitMode      String // "equal" | "items"
+  subtotal       Int
+  taxPercent     Float    @default(0)
+  servicePercent Float    @default(0)
+  taxAmount      Int      @default(0)
+  serviceAmount  Int      @default(0)
+  totalAmount    Int
+  note           String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  user         User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  participants SplitParticipant[]
+  items        SplitItem[]
+  debts        Debt[]
+
+  @@index([userId, date])
+}
+
+/// Peserta split bill. isHost = pemilik akun yang membayar dulu di tempat.
+model SplitParticipant {
+  id          String  @id @default(cuid())
+  splitBillId String
+  contactId   String?
+  name        String
+  isHost      Boolean @default(false)
+  shareAmount Int
+  sortOrder   Int     @default(0)
+
+  splitBill  SplitBill        @relation(fields: [splitBillId], references: [id], onDelete: Cascade)
+  contact    Contact?         @relation(fields: [contactId], references: [id], onDelete: SetNull)
+  itemShares SplitItemShare[]
+  debt       Debt?
+
+  @@index([splitBillId])
+}
+
+/// Item pada mode "per item". Tiap item bisa ditanggung sebagian peserta.
+model SplitItem {
+  id          String @id @default(cuid())
+  splitBillId String
+  name        String
+  amount      Int
+  sortOrder   Int    @default(0)
+
+  splitBill SplitBill        @relation(fields: [splitBillId], references: [id], onDelete: Cascade)
+  shares    SplitItemShare[]
+
+  @@index([splitBillId])
+}
+
+model SplitItemShare {
+  id            String @id @default(cuid())
+  itemId        String
+  participantId String
+
+  item        SplitItem        @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  participant SplitParticipant @relation(fields: [participantId], references: [id], onDelete: Cascade)
+
+  @@unique([itemId, participantId])
+  @@index([participantId])
+}
+
+/// Buku utang-piutang. Split bill membuat satu Debt per peserta non-host.
+/// Utang manual (di luar split bill) memakai splitBillId = null.
+model Debt {
+  id                 String    @id @default(cuid())
+  userId             String
+  contactId          String?
+  contactName        String
+  direction          String // "owed_to_me" | "i_owe"
+  amount             Int
+  description        String?
+  dueDate            DateTime?
+  splitBillId        String?
+  splitParticipantId String?   @unique
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  user             User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  contact          Contact?          @relation(fields: [contactId], references: [id], onDelete: SetNull)
+  splitBill        SplitBill?        @relation(fields: [splitBillId], references: [id], onDelete: Cascade)
+  splitParticipant SplitParticipant? @relation(fields: [splitParticipantId], references: [id], onDelete: Cascade)
+  payments         DebtPayment[]
+
+  @@index([userId, direction])
+  @@index([userId, createdAt])
+}
+
+/// Riwayat pelunasan (boleh dicicil beberapa kali).
+model DebtPayment {
+  id     String   @id @default(cuid())
+  debtId String
+  amount Int
+  paidAt DateTime @default(now())
+  note   String?
+
+  debt Debt @relation(fields: [debtId], references: [id], onDelete: Cascade)
+
+  @@index([debtId, paidAt])
+}
+
+// ─────────────────────────────────────────────────────────────
+// Fase 5a: modul usaha (warung, laundry, makanan, lainnya)
+// Tabel inti sama untuk semua jenis; template hanya mengubah istilah
+// dan fitur yang tampil. Stok adalah buku mutasi (StockMovement),
+// bukan kolom yang ditimpa, supaya bisa direplay dan aman di D1.
+// ─────────────────────────────────────────────────────────────
+
+/// Profil usaha untuk nota dan laporan. Satu per pengguna.
+model BusinessProfile {
+  id            String   @id @default(cuid())
+  userId        String   @unique
+  name          String
+  contact       String?
+  address       String?
+  bankName      String?
+  accountNumber String?
+  accountHolder String?
+  qrisLabel     String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+/// Barang, layanan, atau menu yang dijual. HPP disimpan manual per unit.
+model BusinessProduct {
+  id         String   @id @default(cuid())
+  userId     String
+  name       String
+  kind       String   @default("product") // product | service | menu
+  price      Int
+  cost       Int      @default(0)
+  unit       String   @default("pcs") // pcs | bungkus | dus | kg | liter | porsi | ...
+  trackStock Boolean  @default(false)
+  minStock   Int      @default(0)
+  isArchived Boolean  @default(false)
+  sortOrder  Int      @default(0)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  user      User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  movements StockMovement[]
+  saleItems BusinessSaleItem[]
+  orderItems BusinessOrderItem[]
+  hppRecipe HppRecipe?
+
+  @@index([userId, isArchived])
+  @@index([userId, name])
+}
+
+/// Kalkulator HPP: satu resep per produk/menu. HPP per unit dihitung di
+/// `src/lib/hpp` (fungsi murni), bukan dari kolom state. `hppPerUnit` hanya
+/// catatan hasil hitung terakhir supaya daftar produk bisa menampilkan angka
+/// tanpa menghitung ulang tiap baris.
+model HppRecipe {
+  id            String    @id @default(cuid())
+  userId        String
+  productId     String    @unique
+  /// Jumlah unit jadi dari satu batch produksi. 0 = belum diisi.
+  batchUnits    Int       @default(1)
+  /// Biaya kemasan per batch.
+  packagingCost Int       @default(0)
+  /// Biaya tenaga kerja per batch.
+  laborCost     Int       @default(0)
+  /// Biaya lain per batch: gas, listrik, penyusutan alat.
+  otherCost     Int       @default(0)
+  /// Hasil hitung terakhir (Rp per unit), catatan saja.
+  hppPerUnit    Int       @default(0)
+  /// Kapan terakhir dipakai sebagai HPP produk.
+  appliedAt     DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  user    User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  product BusinessProduct @relation(fields: [productId], references: [id], onDelete: Cascade)
+  items   HppIngredient[]
+
+  @@index([userId])
+}
+
+/// Satu bahan dalam resep. Biaya bahan =
+/// `packPrice × (qtyUsed dikonversi ke packUnit) ÷ packQty`.
+model HppIngredient {
+  id        String @id @default(cuid())
+  recipeId  String
+  name      String
+  /// Harga beli satu kemasan/pak.
+  packPrice Int    @default(0)
+  /// Isi satu kemasan dalam `packUnit`.
+  packQty   Float  @default(1)
+  packUnit  String @default("gram") // gram | kg | ml | liter | pcs | butir | sachet | kwh
+  /// Jumlah terpakai per batch, dalam `useUnit`.
+  qtyUsed   Float  @default(0)
+  /// Satuan pemakaian; boleh beda dari `packUnit` (mis. beli kg, pakai gram).
+  useUnit   String @default("gram")
+  sortOrder Int    @default(0)
+
+  recipe HppRecipe @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+
+  @@index([recipeId, sortOrder])
+}
+
+/// Pelanggan tetap, dipakai untuk kasbon dan riwayat belanja.
+model BusinessCustomer {
+  id        String   @id @default(cuid())
+  userId    String
+  name      String
+  phone     String? // dinormalisasi 62xxxxxxxxxx
+  note      String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user  User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  sales BusinessSale[]
+  orders BusinessOrder[]
+
+  @@unique([userId, name])
+  @@index([userId])
+}
+
+/// Satu transaksi kasir atau satu order laundry.
+/// `clientKey` membuat penyimpanan idempoten: kirim ulang dengan kunci sama
+/// tidak menggandakan penjualan.
+model BusinessSale {
+  id             String    @id @default(cuid())
+  userId         String
+  clientKey      String?
+  code           String // nomor nota, mis. WRG-20261204-001
+  date           DateTime
+  customerId     String?
+  customerName   String?
+  subtotal       Int
+  discountType   String    @default("rp") // rp | percent
+  discountValue  Int       @default(0)
+  discountAmount Int       @default(0)
+  total          Int
+  costTotal      Int       @default(0) // HPP snapshot dari item
+  paidAmount     Int       @default(0)
+  paymentMethod  String    @default("cash") // cash | qris | transfer | kasbon
+  status         String    @default("paid") // paid | partial | unpaid | cancelled
+  /// Laundry: received | processing | ready | picked. Null untuk jenis lain.
+  orderStatus    String?
+  dueAt          DateTime? // estimasi selesai (laundry) atau jatuh tempo kasbon
+  pickedAt       DateTime?
+  note           String?
+  cancelledAt    DateTime?
+  cancelReason   String?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  user     User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  customer BusinessCustomer?     @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  items    BusinessSaleItem[]
+  payments BusinessSalePayment[]
+  order    BusinessOrder?
+
+  @@unique([userId, clientKey])
+  @@unique([userId, code])
+  @@index([userId, date])
+  @@index([userId, status])
+  @@index([userId, orderStatus])
+}
+
+/// Baris nota. Harga dan HPP disalin saat transaksi (snapshot).
+model BusinessSaleItem {
+  id        String  @id @default(cuid())
+  saleId    String
+  productId String?
+  name      String
+  unit      String  @default("pcs")
+  qty       Int     @default(1)
+  price     Int
+  cost      Int     @default(0)
+  total     Int
+
+  sale    BusinessSale     @relation(fields: [saleId], references: [id], onDelete: Cascade)
+  product BusinessProduct? @relation(fields: [productId], references: [id], onDelete: SetNull)
+
+  @@index([saleId])
+  @@index([productId])
+}
+
+/// Pembayaran masuk: DP saat terima, pelunasan saat ambil, atau cicilan kasbon.
+model BusinessSalePayment {
+  id     String   @id @default(cuid())
+  saleId String
+  amount Int
+  method String   @default("cash") // cash | qris | transfer
+  paidAt DateTime @default(now())
+  note   String?
+
+  sale BusinessSale @relation(fields: [saleId], references: [id], onDelete: Cascade)
+
+  @@index([saleId, paidAt])
+}
+
+/// Pre-order makanan/lainnya: belum dihitung sebagai penjualan sampai status
+/// `selesai`. Saat selesai dibuat satu BusinessSale lewat jalur penjualan biasa
+/// dengan `clientKey` = `order:<id>`, jadi aksi berulang tidak menggandakan nota.
+/// Harga & HPP item disalin saat pesanan dibuat (snapshot).
+model BusinessOrder {
+  id            String    @id @default(cuid())
+  userId        String
+  code          String // PSN-20261208-001
+  customerId    String?
+  customerName  String
+  customerPhone String?
+  /// Tanggal ambil atau kirim.
+  pickupAt      DateTime
+  deliveryType  String    @default("pickup") // pickup | delivery
+  subtotal      Int
+  total         Int
+  costTotal     Int       @default(0)
+  dpAmount      Int       @default(0)
+  dpMethod      String    @default("cash") // cash | qris | transfer
+  /// baru | diproses | siap | selesai | batal
+  status        String    @default("baru")
+  saleId        String?   @unique
+  completedAt   DateTime?
+  cancelledAt   DateTime?
+  cancelReason  String?
+  note          String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  user     User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  customer BusinessCustomer?     @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  sale     BusinessSale?         @relation(fields: [saleId], references: [id], onDelete: SetNull)
+  items    BusinessOrderItem[]
+
+  @@unique([userId, code])
+  @@index([userId, pickupAt])
+  @@index([userId, status])
+}
+
+/// Baris pesanan. Harga dan HPP disalin dari produk saat pesanan dibuat.
+model BusinessOrderItem {
+  id        String  @id @default(cuid())
+  orderId   String
+  productId String?
+  name      String
+  unit      String  @default("pcs")
+  qty       Int     @default(1)
+  price     Int
+  cost      Int     @default(0)
+  total     Int
+
+  order   BusinessOrder   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product BusinessProduct? @relation(fields: [productId], references: [id], onDelete: SetNull)
+
+  @@index([orderId])
+  @@index([productId])
+}
+
+/// Buku mutasi stok. Stok tersedia = jumlah `delta`.
+/// `refType` + `refId` + `reason` unik agar pengulangan tidak menggandakan mutasi.
+model StockMovement {
+  id        String   @id @default(cuid())
+  userId    String
+  productId String
+  delta     Int // + masuk, - keluar
+  reason    String // sale | cancel | restock | adjust | waste
+  refType   String   @default("")
+  refId     String   @default("")
+  unitCost  Int?
+  note      String?
+  createdAt DateTime @default(now())
+
+  user    User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  product BusinessProduct @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([productId, reason, refId])
+  @@index([userId, createdAt])
+  @@index([productId, createdAt])
+}
+
+/// Pengeluaran usaha (kulakan, listrik, deterjen, dan seterusnya).
+model BusinessExpense {
+  id        String   @id @default(cuid())
+  userId    String
+  category  String
+  amount    Int
+  date      DateTime
+  note      String?
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, date])
+  @@index([userId, category])
+}
+
+/// Tutup kasir harian: uang tunai tercatat vs uang di laci.
+model BusinessCashClose {
+  id           String   @id @default(cuid())
+  userId       String
+  day          String // YYYY-MM-DD (WIB)
+  expectedCash Int
+  countedCash  Int
+  difference   Int
+  note         String?
+  createdAt    DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, day])
+}
+
+/// Anggaran acara untuk mode mahasiswa (seminar, buka bersama, kepanitiaan).
+model EventBudget {
+  id             String   @id @default(cuid())
+  userId         String
+  name           String
+  eventType      String
+  participants   Int      @default(0)
+  /// Dana cadangan dalam persen (0-100). Default 10%.
+  reservePercent Int      @default(10)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  user       User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  components EventBudgetItem[]
+
+  @@index([userId, createdAt])
+}
+
+/// Satu komponen biaya: per orang (dikali peserta) atau tetap (sekali bayar).
+model EventBudgetItem {
+  id       String @id @default(cuid())
+  budgetId String
+  name     String
+  /// "per_person" | "fixed"
+  kind     String @default("per_person")
+  amount   Int
+  sortOrder Int   @default(0)
+
+  budget EventBudget @relation(fields: [budgetId], references: [id], onDelete: Cascade)
+
+  @@index([budgetId, sortOrder])
+}
+
+/// Paket langganan berbayar. Baris paket bawaan diisi oleh migrasi
+/// (0002_langganan.sql), jadi D1 jarak jauh tidak perlu seed.
+model Plan {
+  id           String  @id @default(cuid())
+  /// Kode stabil yang dipakai kode & skrip, mis. "pro-bulanan".
+  code         String  @unique
+  name         String
+  priceRupiah  Int
+  durationDays Int
+  active       Boolean @default(true)
+  sortOrder    Int     @default(0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  subscriptions Subscription[]
+  payments      Payment[]
+
+  @@index([active, sortOrder])
+}
+
+/// Satu periode langganan yang sudah diberikan. Satu pembayaran yang disetujui
+/// membuat satu baris; `paymentId` unik membuat perpanjangan tidak bisa dobel
+/// walau aksi persetujuan dijalankan ulang.
+model Subscription {
+  id        String   @id @default(cuid())
+  userId    String
+  planId    String
+  paymentId String?  @unique
+  /// "ACTIVE" | "EXPIRED" — status tersimpan; keaktifan sebenarnya dihitung
+  /// dari `endsAt > sekarang`.
+  status    String   @default("ACTIVE")
+  startsAt  DateTime
+  endsAt    DateTime
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  plan    Plan    @relation(fields: [planId], references: [id])
+  payment Payment? @relation(fields: [paymentId], references: [id], onDelete: SetNull)
+
+  @@index([userId, endsAt])
+  @@index([userId, createdAt])
+}
+
+/// Tagihan langganan. Nominal = harga paket + kode unik 3 digit (101-999);
+/// `amountRupiah` menyimpan total yang harus dibayar persis.
+model Payment {
+  id            String    @id @default(cuid())
+  userId        String
+  planId        String
+  /// Kode referensi yang ditampilkan ke pengguna, mis. "SUB-20261217-7KQ2".
+  referenceCode String    @unique
+  /// Kode unik 3 digit (101-999) yang ditambahkan ke harga paket.
+  uniqueCode    Int
+  /// Total yang harus dibayar = priceRupiah + uniqueCode.
+  amountRupiah  Int
+  /// Snapshot harga paket saat tagihan dibuat; perubahan Plan tidak mengubah
+  /// tagihan lama (PENDING maupun PAID).
+  planPriceRupiah   Int    @default(0)
+  /// Snapshot durasi paket (hari) saat tagihan dibuat; dipakai saat disetujui.
+  planDurationDays  Int    @default(0)
+  /// "PENDING" | "PAID" | "REJECTED" | "EXPIRED" | "CANCELED"
+  status        String    @default("PENDING")
+  /// Payload QRIS dinamis (statis + nominal) untuk pembayaran ini.
+  qrisPayload   String
+  expiresAt     DateTime
+  paidAt        DateTime?
+  approvedBy    String?
+  /// Diisi setelah perpanjangan langganan berhasil; null = belum diberikan.
+  grantedAt     DateTime?
+  note          String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  user          User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  plan          Plan          @relation(fields: [planId], references: [id])
+  subscription  Subscription?
+
+  @@index([userId, status])
+  @@index([status, amountRupiah])
+  @@index([status, expiresAt])
+}
+
+/// Penghitung rate limit fixed-window. Disimpan di D1 agar konsisten lintas
+/// isolate Worker (Map in-memory tidak bisa diandalkan di Workers).
+model RateLimitHit {
+  id          Int    @id @default(autoincrement())
+  key         String
+  /// Epoch milidetik awal jendela.
+  windowStart Int
+  count       Int    @default(0)
+
+  @@unique([key, windowStart])
+  @@index([windowStart])
+}
+
+/// Jejak aksi admin (beri/cabut Pro). Satu baris per aksi yang mengubah data.
+/// `requestKey` unik mencegah aksi ganda saat form dikirim dua kali.
+model AdminAction {
+  id           String   @id @default(cuid())
+  /// Email admin pelaku (dari ADMIN_EMAILS).
+  adminEmail   String
+  adminUserId  String?
+  /// "grant_pro" | "revoke_pro"
+  /// "grant_pro" | "revoke_pro" | "update_plan" | "delete_plan"
+  action       String
+  /// Untuk aksi pengguna = id pengguna; untuk aksi paket = id paket.
+  targetUserId String
+  /// Label target yang mudah dibaca (mis. kode paket) bila target bukan pengguna.
+  targetLabel  String?
+  note         String
+  requestKey   String   @unique
+  createdAt    DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([targetUserId, createdAt])
+}
