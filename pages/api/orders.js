@@ -6,6 +6,41 @@ import { generateOrderCode, pickUniqueCode } from '../../src/lib/orders';
 
 const MAX_OPEN_ORDERS = 3;
 
+function orderErrorMessage(error, fallback) {
+  const code = error && error.code;
+
+  if (code === 'P2002') return 'Kode pesanan sudah dipakai, coba lagi.';
+  if (code === 'P2003') return 'Data user tidak valid.';
+  if (code === 'P2025') return 'Pesanan tidak ditemukan.';
+  if (code === 'P2014') return 'Status pesanan tidak valid.';
+  if (code === 'P2028') return 'Transaksi dibatalkan, coba lagi.';
+  if (
+    code === 'P1001' ||
+    code === 'P1008' ||
+    code === 'P1017' ||
+    code === 'P2024'
+  ) {
+    return 'Koneksi database tidak tersedia, coba lagi.';
+  }
+  if (code === 'ECONNRESET' || code === 'ETIMEDOUT' || code === 'EPIPE') {
+    return 'Koneksi database tidak tersedia, coba lagi.';
+  }
+
+  const message = error && typeof error.message === 'string' ? error.message : '';
+
+  if (/QRIS|QRIS_BASE/i.test(message)) {
+    return 'Konfigurasi QRIS belum lengkap. Hubungi admin.';
+  }
+  if (/Terlalu banyak pesanan|Maksimal 3 pesanan/i.test(message)) {
+    return 'Terlalu banyak pesanan. Maksimal 3 pesanan terbuka.';
+  }
+  if (/Paket sudah aktif/i.test(message)) {
+    return 'Paket sudah aktif. Gunakan paket lain atau hubungi admin.';
+  }
+
+  return fallback;
+}
+
 function orderResponse(order) {
   return {
     code: order.code,
@@ -61,8 +96,13 @@ export default async function handler(req, res) {
         }),
       );
     } catch (error) {
-      console.error('GET /api/orders failed:', error.message);
-      return res.status(500).json({ error: 'Gagal mengambil pesanan.' });
+      console.error('GET /api/orders failed:', error.message, error.code);
+      return res.status(500).json({
+        error: orderErrorMessage(
+          error,
+          'Terjadi kesalahan saat mengambil pesanan. Coba lagi atau hubungi admin.',
+        ),
+      });
     }
   }
 
@@ -106,9 +146,14 @@ export default async function handler(req, res) {
     }
 
     const samePaketOpen = openOrders.some((order) => order.paket === paket);
+    const samePlan = user.plan === paket;
 
-    if (openOrders.length >= MAX_OPEN_ORDERS && !samePaketOpen) {
-      return res.status(429).json({ error: 'Maksimal 3 pesanan terbuka.' });
+    if (
+      openOrders.length >= MAX_OPEN_ORDERS &&
+      !samePaketOpen &&
+      !samePlan
+    ) {
+      return res.status(429).json({ error: 'Terlalu banyak pesanan. Maksimal 3 pesanan terbuka.' });
     }
 
     const baseAmount = PLANS[paket].price;
@@ -142,8 +187,13 @@ export default async function handler(req, res) {
 
     return res.status(201).json(responseWithQris(order));
   } catch (error) {
-    console.error('POST /api/orders failed:', error.message);
-    return res.status(500).json({ error: 'Gagal membuat pesanan.' });
+    console.error('POST /api/orders failed:', error.message, error.code);
+    return res.status(500).json({
+      error: orderErrorMessage(
+        error,
+        'Terjadi kesalahan saat membuat pesanan. Coba lagi atau hubungi admin.',
+      ),
+    });
   }
   });
 }
