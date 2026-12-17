@@ -1,5 +1,5 @@
 import bcrypt from 'bcryptjs';
-import { prisma, hasDatabaseEnv } from '../../../src/lib/prisma';
+import { withPrisma, hasDatabaseEnv } from '../../../src/lib/prisma';
 import { publicUser, issueSession, hasAuthEnv } from '../../../src/lib/auth';
 
 export default async function handler(req, res) {
@@ -30,24 +30,26 @@ export default async function handler(req, res) {
   }
 
   try {
-    const passwordHash = await bcrypt.hash(password, 10);
-    const user = await prisma.user.create({
-      data: {
-        email: normalizedEmail,
-        passwordHash,
-        name: name.trim(),
-      },
+    return await withPrisma(async (prisma) => {
+      const passwordHash = await bcrypt.hash(password, 10);
+      const user = await prisma.user.create({
+        data: {
+          email: normalizedEmail,
+          passwordHash,
+          name: name.trim(),
+        },
+      });
+
+      await issueSession(res, user);
+
+      return res.status(201).json(publicUser(user));
     });
-
-    await issueSession(res, user);
-
-    return res.status(201).json(publicUser(user));
   } catch (err) {
     if (err?.code === 'P2002') {
       return res.status(409).json({ error: 'Email sudah terdaftar' });
     }
 
-    console.error('Register error:', err);
+    console.error('Register error:', err.message);
     return res.status(500).json({ error: 'Gagal mendaftar' });
   }
 }

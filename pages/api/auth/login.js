@@ -1,5 +1,5 @@
 import bcrypt from 'bcryptjs';
-import { prisma, hasDatabaseEnv } from '../../../src/lib/prisma';
+import { withPrisma, hasDatabaseEnv } from '../../../src/lib/prisma';
 import { publicUser, issueSession, hasAuthEnv } from '../../../src/lib/auth';
 
 export default async function handler(req, res) {
@@ -22,21 +22,23 @@ export default async function handler(req, res) {
   }
 
   try {
-    const user = await prisma.user.findUnique({
-      where: { email: normalizedEmail },
+    return await withPrisma(async (prisma) => {
+      const user = await prisma.user.findUnique({
+        where: { email: normalizedEmail },
+      });
+
+      const valid = user ? await bcrypt.compare(password, user.passwordHash) : false;
+
+      if (!valid) {
+        return res.status(401).json({ error: 'Email atau password salah' });
+      }
+
+      await issueSession(res, user);
+
+      return res.status(200).json(publicUser(user));
     });
-
-    const valid = user ? await bcrypt.compare(password, user.passwordHash) : false;
-
-    if (!valid) {
-      return res.status(401).json({ error: 'Email atau password salah' });
-    }
-
-    await issueSession(res, user);
-
-    return res.status(200).json(publicUser(user));
   } catch (err) {
-    console.error('Login error:', err);
+    console.error('Login error:', err.message);
     return res.status(500).json({ error: 'Gagal masuk' });
   }
 }

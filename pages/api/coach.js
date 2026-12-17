@@ -1,6 +1,6 @@
 import { questions } from '../../src/lib/questions';
 import { generateText } from '../../src/lib/gemini';
-import { prisma } from '../../src/lib/prisma';
+import { withPrisma } from '../../src/lib/prisma';
 import { getUserFromRequest } from '../../src/lib/auth';
 import { PLANS, getPlanKey } from '../../src/lib/plans';
 
@@ -74,7 +74,7 @@ function isRateLimited(ip) {
   return false;
 }
 
-async function incrementCoachUsage(userId, date) {
+async function incrementCoachUsage(userId, date, prisma) {
   await prisma.aiUsage.upsert({
     where: { userId_date_kind: { userId, date, kind: 'coach' } },
     update: { count: { increment: 1 } },
@@ -82,7 +82,7 @@ async function incrementCoachUsage(userId, date) {
   });
 }
 
-async function buildCoachSummary(userId) {
+async function buildCoachSummary(userId, prisma) {
   const user = await prisma.user.findUnique({
     where: { id: userId },
     select: { plan: true },
@@ -365,12 +365,13 @@ export default async function handler(req, res) {
     }
   }
 
-  const user = await getUserFromRequest(req);
-  const date = todayString();
+  return withPrisma(async (prisma) => {
+    const user = await getUserFromRequest(req, prisma);
+    const date = todayString();
 
-  if (user) {
-    const limit = PLANS[getPlanKey(user)].coachPerDay;
-    const usage = await prisma.aiUsage.findUnique({
+    if (user) {
+      const limit = PLANS[getPlanKey(user)].coachPerDay;
+      const usage = await prisma.aiUsage.findUnique({
       where: { userId_date_kind: { userId: user.id, date, kind: 'coach' } },
       select: { count: true },
     });
@@ -380,9 +381,9 @@ export default async function handler(req, res) {
     }
   }
 
-  const summaryData = user
-    ? await buildCoachSummary(user.id)
-    : sanitizeGuestSummary(summary);
+    const summaryData = user
+      ? await buildCoachSummary(user.id, prisma)
+      : sanitizeGuestSummary(summary);
 
   let result;
 
@@ -399,13 +400,14 @@ export default async function handler(req, res) {
     result = { reply: buildCoachFallback(summaryData), fallback: true };
   }
 
-  if (user) {
-    await incrementCoachUsage(user.id, date);
-  }
+    if (user) {
+      await incrementCoachUsage(user.id, date, prisma);
+    }
 
-  return res.status(200).json({
-    reply: result.reply,
-    message: result.reply,
-    fallback: result.fallback,
+    return res.status(200).json({
+      reply: result.reply,
+      message: result.reply,
+      fallback: result.fallback,
+    });
   });
 }

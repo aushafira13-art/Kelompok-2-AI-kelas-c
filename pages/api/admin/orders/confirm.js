@@ -1,4 +1,4 @@
-import { prisma } from '../../../../src/lib/prisma';
+import { withPrisma } from '../../../../src/lib/prisma';
 import { getUserFromRequest } from '../../../../src/lib/auth';
 import { isAdmin } from '../../../../src/lib/admin';
 
@@ -24,17 +24,18 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: 'Method not allowed' });
   }
 
-  const user = await getUserFromRequest(req);
+  return withPrisma(async (prisma) => {
+    const user = await getUserFromRequest(req, prisma);
 
-  if (!user) {
-    return res.status(401).json({ error: 'Silakan masuk.' });
-  }
+    if (!user) {
+      return res.status(401).json({ error: 'Silakan masuk.' });
+    }
 
-  if (!isAdmin(user)) {
-    return res.status(403).json({ error: 'Akses ditolak.' });
-  }
+    if (!isAdmin(user)) {
+      return res.status(403).json({ error: 'Akses ditolak.' });
+    }
 
-  const body = req.body;
+    const body = req.body;
 
   if (!body || typeof body !== 'object' || Array.isArray(body)) {
     return res.status(400).json({ error: 'Data pesanan tidak valid.' });
@@ -189,4 +190,5 @@ export default async function handler(req, res) {
     console.error('POST /api/admin/orders/confirm failed:', error.message);
     return res.status(500).json({ error: 'Gagal mengonfirmasi pesanan.' });
   }
+  });
 }

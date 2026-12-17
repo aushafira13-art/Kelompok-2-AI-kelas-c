@@ -1,4 +1,4 @@
-import { prisma } from '../../src/lib/prisma';
+import { withPrisma } from '../../src/lib/prisma';
 import { getUserFromRequest } from '../../src/lib/auth';
 import { PLANS, getPlanKey } from '../../src/lib/plans';
 
@@ -11,12 +11,13 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: 'Method not allowed' });
   }
 
-  const user = await getUserFromRequest(req);
-  if (!user) {
-    return res.status(401).json({ error: 'Silakan masuk untuk menyimpan riwayat.' });
-  }
+  return withPrisma(async (prisma) => {
+    const user = await getUserFromRequest(req, prisma);
+    if (!user) {
+      return res.status(401).json({ error: 'Silakan masuk untuk menyimpan riwayat.' });
+    }
 
-  const body = req.body;
+    const body = req.body;
   if (!body || typeof body !== 'object' || Array.isArray(body)) {
     return res.status(400).json({ error: 'Data sesi tidak valid.' });
   }
@@ -141,7 +142,8 @@ export default async function handler(req, res) {
       dailyActivity: saved.activity,
     });
   } catch (error) {
-    console.error('POST /api/sessions failed:', error);
+    console.error('POST /api/sessions failed:', error.message);
     return res.status(500).json({ error: 'Gagal menyimpan sesi.' });
   }
+  });
 }

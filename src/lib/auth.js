@@ -1,5 +1,5 @@
 import { SignJWT, jwtVerify } from 'jose';
-import { prisma } from './prisma';
+import { createPrismaClient } from './prisma';
 
 export { isPremium } from './plans';
 
@@ -79,7 +79,10 @@ export function publicUser(user) {
   };
 }
 
-export async function getUserFromRequest(req) {
+export async function getUserFromRequest(req, prismaClient = null) {
+  const ownsClient = !prismaClient;
+  const client = prismaClient ?? (await createPrismaClient()).prisma;
+
   try {
     const token = getToken(req);
     if (!token) return null;
@@ -90,7 +93,7 @@ export async function getUserFromRequest(req) {
     );
     if (!payload || !payload.id) return null;
 
-    return await prisma.user.findUnique({
+    return await client.user.findUnique({
       where: { id: payload.id },
       select: {
         id: true,
@@ -102,5 +105,7 @@ export async function getUserFromRequest(req) {
     });
   } catch {
     return null;
+  } finally {
+    if (ownsClient) await client.$disconnect();
   }
 }

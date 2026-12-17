@@ -1,4 +1,4 @@
-import { prisma } from '../../src/lib/prisma';
+import { withPrisma } from '../../src/lib/prisma';
 import { getUserFromRequest } from '../../src/lib/auth';
 import { PLANS } from '../../src/lib/plans';
 import { toDynamicQris } from '../../src/lib/qris';
@@ -30,13 +30,14 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: 'Method not allowed' });
   }
 
-  const user = await getUserFromRequest(req);
+  return withPrisma(async (prisma) => {
+    const user = await getUserFromRequest(req, prisma);
 
-  if (!user) {
-    return res.status(401).json({ error: 'Silakan masuk.' });
-  }
+    if (!user) {
+      return res.status(401).json({ error: 'Silakan masuk.' });
+    }
 
-  if (req.method === 'GET') {
+    if (req.method === 'GET') {
     try {
       const orders = await prisma.order.findMany({
         where: { userId: user.id },
@@ -144,4 +145,5 @@ export default async function handler(req, res) {
     console.error('POST /api/orders failed:', error.message);
     return res.status(500).json({ error: 'Gagal membuat pesanan.' });
   }
+  });
 }

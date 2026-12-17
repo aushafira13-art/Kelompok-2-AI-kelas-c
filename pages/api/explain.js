@@ -1,6 +1,6 @@
 import { questions } from '../../src/lib/questions';
 import { generateText } from '../../src/lib/gemini';
-import { prisma } from '../../src/lib/prisma';
+import { withPrisma } from '../../src/lib/prisma';
 import { getUserFromRequest } from '../../src/lib/auth';
 import { PLANS, getPlanKey } from '../../src/lib/plans';
 
@@ -47,7 +47,7 @@ function isRateLimited(ip) {
   return false;
 }
 
-async function incrementUsage(userId, date, kind = 'explain') {
+async function incrementUsage(userId, date, prisma, kind = 'explain') {
   await prisma.aiUsage.upsert({
     where: { userId_date_kind: { userId, date, kind } },
     update: { count: { increment: 1 } },
@@ -146,12 +146,13 @@ export default async function handler(req, res) {
     return res.status(400).json({ error: 'Soal tidak valid.' });
   }
 
-  const user = await getUserFromRequest(req);
-  const limit = PLANS[getPlanKey(user)].explainPerDay;
-  const date = todayString();
+  return withPrisma(async (prisma) => {
+    const user = await getUserFromRequest(req, prisma);
+    const limit = PLANS[getPlanKey(user)].explainPerDay;
+    const date = todayString();
 
-  if (user) {
-    const usage = await prisma.aiUsage.findUnique({
+    if (user) {
+      const usage = await prisma.aiUsage.findUnique({
       where: {
         userId_date_kind: { userId: user.id, date, kind: 'explain' },
       },
@@ -168,7 +169,7 @@ export default async function handler(req, res) {
 
   if (cached) {
     if (user) {
-      await incrementUsage(user.id, date);
+      await incrementUsage(user.id, date, prisma);
     }
 
     return res.status(200).json({
@@ -203,17 +204,18 @@ export default async function handler(req, res) {
     };
   }
 
-  if (user) {
-    await incrementUsage(user.id, date);
-  }
+    if (user) {
+      await incrementUsage(user.id, date, prisma);
+    }
 
-  return res.status(200).json({
-    explanation: result.explanation,
-    fallback: result.fallback,
-    questionId: question.id,
-    chosenIndex,
-    level,
-    correctIndex: question.answerIndex,
-    cached: false,
+    return res.status(200).json({
+      explanation: result.explanation,
+      fallback: result.fallback,
+      questionId: question.id,
+      chosenIndex,
+      level,
+      correctIndex: question.answerIndex,
+      cached: false,
+    });
   });
 }

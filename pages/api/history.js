@@ -1,4 +1,4 @@
-import { prisma } from '../../src/lib/prisma';
+import { withPrisma } from '../../src/lib/prisma';
 import { getUserFromRequest } from '../../src/lib/auth';
 
 function shiftDate(dateKey, days) {
@@ -30,12 +30,13 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: 'Method not allowed' });
   }
 
-  const user = await getUserFromRequest(req);
-  if (!user) {
-    return res.status(401).json({ error: 'Silakan masuk untuk melihat riwayat.' });
-  }
+  return withPrisma(async (prisma) => {
+    const user = await getUserFromRequest(req, prisma);
+    if (!user) {
+      return res.status(401).json({ error: 'Silakan masuk untuk melihat riwayat.' });
+    }
 
-  try {
+    try {
     const sessions = await prisma.testSession.findMany({
       where: { userId: user.id },
       orderBy: { createdAt: 'desc' },
@@ -129,7 +130,8 @@ export default async function handler(req, res) {
       today,
     });
   } catch (error) {
-    console.error('GET /api/history failed:', error);
+    console.error('GET /api/history failed:', error.message);
     return res.status(500).json({ error: 'Gagal memuat riwayat.' });
   }
+  });
 }

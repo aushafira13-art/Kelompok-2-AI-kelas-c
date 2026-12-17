@@ -1,4 +1,4 @@
-import { prisma } from '../../../src/lib/prisma';
+import { withPrisma } from '../../../src/lib/prisma';
 import { getUserFromRequest } from '../../../src/lib/auth';
 
 const RATE_LIMIT_MAX = 5;
@@ -37,15 +37,16 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: 'Method not allowed' });
   }
 
-  const user = await getUserFromRequest(req);
+  return withPrisma(async (prisma) => {
+    const user = await getUserFromRequest(req, prisma);
 
-  if (!user) {
-    return res.status(401).json({ error: 'Silakan masuk.' });
-  }
+    if (!user) {
+      return res.status(401).json({ error: 'Silakan masuk.' });
+    }
 
-  if (isRateLimited(user.id)) {
-    return res.status(429).json({ error: 'Terlalu banyak permintaan. Coba lagi.' });
-  }
+    if (isRateLimited(user.id)) {
+      return res.status(429).json({ error: 'Terlalu banyak permintaan. Coba lagi.' });
+    }
 
   const body = req.body;
 
@@ -115,4 +116,5 @@ export default async function handler(req, res) {
     console.error('POST /api/orders/claim failed:', error.message);
     return res.status(500).json({ error: 'Gagal memproses konfirmasi.' });
   }
+  });
 }
