@@ -291,13 +291,6 @@ export default function Harga() {
           </div>
         </section>
 
-        <p className="mt-8 text-center text-xs text-slate-500">
-          Pertanyaan tentang paket institusi? Email{' '}
-          <a href="mailto:halo@stoefl.test" className="font-medium text-indigo-700 underline">
-            halo@stoefl.test
-          </a>
-          .
-        </p>
       </main>
 
       <footer className="border-t border-slate-200 bg-white py-6">
