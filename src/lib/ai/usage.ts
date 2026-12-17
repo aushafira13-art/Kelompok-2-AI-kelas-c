@@ -88,6 +88,54 @@ export async function getUsageToday(userId: string): Promise<UsageRow[]> {
   });
 }
 
+export type UsageSummaryRow = {
+  feature: AiFeature;
+  calls: number;
+  failures: number;
+  tokensIn: number;
+  tokensOut: number;
+  quota: number;
+};
+
+/**
+ * Total pemakaian AI hari ini (WIB) seluruh pengguna, untuk halaman admin.
+ * Kuota tetap per pengguna, jadi `quota` di sini hanya pengingat batas harian
+ * satu pengguna.
+ */
+export async function getUsageTodayAll(): Promise<UsageSummaryRow[]> {
+  const day = todayWIBKey();
+  type Totals = { calls: number; failures: number; tokensIn: number; tokensOut: number };
+  const totals = new Map<string, Totals>();
+  try {
+    const rows = await prisma.usageCounter.findMany({
+      where: { day },
+      select: { feature: true, calls: true, failures: true, tokensIn: true, tokensOut: true },
+    });
+    for (const row of rows) {
+      const current = totals.get(row.feature) ?? { calls: 0, failures: 0, tokensIn: 0, tokensOut: 0 };
+      current.calls += row.calls;
+      current.failures += row.failures;
+      current.tokensIn += row.tokensIn;
+      current.tokensOut += row.tokensOut;
+      totals.set(row.feature, current);
+    }
+  } catch {
+    console.error("[ai] gagal membaca ringkasan pemakaian");
+  }
+
+  return (Object.keys(AI_DAILY_QUOTA) as AiFeature[]).map((feature) => {
+    const row = totals.get(feature);
+    return {
+      feature,
+      calls: row?.calls ?? 0,
+      failures: row?.failures ?? 0,
+      tokensIn: row?.tokensIn ?? 0,
+      tokensOut: row?.tokensOut ?? 0,
+      quota: AI_DAILY_QUOTA[feature],
+    };
+  });
+}
+
 export async function isQuotaExceeded(userId: string, feature: AiFeature): Promise<boolean> {
   const day = todayWIBKey();
   try {

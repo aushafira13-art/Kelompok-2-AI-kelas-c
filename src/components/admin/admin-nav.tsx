@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { CreditCard, LayoutDashboard, Package, ScrollText, Users } from "lucide-react";
+import { Bot, CreditCard, LayoutDashboard, Package, ScrollText, Users } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 
@@ -12,6 +12,7 @@ const ITEMS = [
   { href: "/admin/pengguna", label: "Pengguna", icon: Users, exact: false },
   { href: "/admin/paket", label: "Paket", icon: Package, exact: false },
   { href: "/admin/log", label: "Log", icon: ScrollText, exact: false },
+  { href: "/admin/ai", label: "AI", icon: Bot, exact: false },
 ] as const;
 
 export function AdminNav({ orientation = "vertical" }: { orientation?: "vertical" | "horizontal" }) {

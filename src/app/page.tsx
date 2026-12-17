@@ -185,10 +185,11 @@ export default async function LandingPage() {
                 <ShieldCheck className="h-5 w-5" aria-hidden="true" />
               </span>
               <div>
-                <h2 className="text-[15px] font-semibold text-ink">Cek tawaran investasi sebelum setor</h2>
+                <h2 className="text-[15px] font-semibold text-ink">Data tetap milikmu</h2>
                 <p className="mt-1 text-sm text-muted">
-                  Kami menandai tanda bahaya, tapi keputusan akhir tetap verifikasi di OJK (157) dan
-                  Satgas Pasti. Savemoney tidak pernah menyatakan sebuah platform “pasti aman”.
+                  Unduh seluruh datamu sebagai JSON atau hapus akun kapan saja dari halaman
+                  Pengaturan. Admin hanya melihat data akun dan langganan, bukan transaksi atau data
+                  keuanganmu.
                 </p>
               </div>
             </div>

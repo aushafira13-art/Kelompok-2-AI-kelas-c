@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Database, Download, LogOut, ShieldCheck, Trash2, User } from "lucide-react";
+import { Database, Download, LogOut, ShieldCheck, User } from "lucide-react";
 import { requireOnboardedUser } from "@/lib/auth/current-user";
 import { logoutAction } from "@/lib/auth/actions";
-import { getAiConfig } from "@/lib/ai/client";
-import { getUsageToday } from "@/lib/ai/usage";
+
+
 import { getCategoriesWithCounts } from "@/lib/queries/transactions";
 import { getBudgetSettings } from "@/lib/queries/forecast";
 import { getPaymentInfoRaw } from "@/lib/queries/splitbill";
@@ -14,11 +14,12 @@ import { formatDateID } from "@/lib/date";
 import { parsePaymentInfo } from "@/lib/splitbill/share";
 import { formatRupiah } from "@/lib/utils";
 import { buttonClasses } from "@/components/ui/button";
-import { AiStatusCard } from "@/components/ai/ai-status-card";
+
 import { AllowanceForm } from "@/components/settings/allowance-form";
 import { CategoryManager } from "@/components/settings/category-manager";
 import { BudgetForm } from "@/components/settings/budget-form";
 import { PaymentInfoForm } from "@/components/settings/payment-info-form";
+import { DeleteAccountForm } from "@/components/settings/delete-account-form";
 import { ModeForm } from "@/components/business/mode-form";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Badge } from "@/components/ui/badge";
@@ -27,9 +28,9 @@ export const metadata: Metadata = { title: "Pengaturan" };
 
 export default async function SettingsPage() {
   const user = await requireOnboardedUser();
-  const ai = getAiConfig();
+
   const categories = await getCategoriesWithCounts(user.id);
-  const aiUsage = await getUsageToday(user.id);
+
   const budget = await getBudgetSettings(user);
   const paymentInfo = parsePaymentInfo(await getPaymentInfoRaw(user.id));
   const business = await getBusinessSettings(user.id);
@@ -41,7 +42,7 @@ export default async function SettingsPage() {
     <div className="space-y-4">
       <header>
         <h1 className="text-2xl font-bold tracking-tight text-ink">Pengaturan</h1>
-        <p className="mt-1 text-sm text-muted">Profil, tampilan, layanan AI, dan data akunmu.</p>
+        <p className="mt-1 text-sm text-muted">Profil, tampilan, keamanan, dan data akunmu.</p>
       </header>
 
       <section className="card flex items-center justify-between gap-3 p-5">
@@ -167,51 +168,46 @@ export default async function SettingsPage() {
         </div>
       </section>
 
-      <AiStatusCard configured={ai.configured} />
-
-      <section className="card p-5">
-        <h2 className="text-sm font-semibold text-ink">Pemakaian AI hari ini</h2>
-        <p className="mt-0.5 text-xs leading-relaxed text-muted">
-          Dihitung per hari WIB. Kalau kuota habis, pencatatan tetap jalan lewat aturan kata kunci.
-        </p>
-        <dl className="mt-3 grid gap-2 text-xs sm:grid-cols-2">
-          {aiUsage.map((row) => (
-            <div key={row.feature} className="rounded-xl bg-surface-2 px-3 py-2.5">
-              <dt className="text-muted">
-                {row.feature === "interpret"
-                  ? "Kategorisasi teks & suara"
-                  : row.feature === "receipt"
-                    ? "Baca struk"
-                    : "Penjelasan prediksi"}
-              </dt>
-              <dd className="money mt-0.5 font-semibold text-ink">
-                {row.calls} / {row.quota} panggilan
-              </dd>
-              <dd className="mt-0.5 text-[11px] text-muted">
-                {row.failures} gagal · {(row.tokensIn + row.tokensOut).toLocaleString("id-ID")} token
-              </dd>
-            </div>
-          ))}
-        </dl>
-      </section>
-
       <section className="card p-5">
         <h2 className="flex items-center gap-2 text-sm font-semibold text-ink">
           <ShieldCheck className="h-4 w-4 text-brand-strong dark:text-brand" aria-hidden="true" />
           Keamanan & privasi
         </h2>
         <ul className="mt-3 space-y-2 text-xs leading-relaxed text-muted">
-          <li>Password disimpan sebagai hash bcrypt, bukan teks biasa.</li>
-          <li>Sesi berupa cookie httpOnly bertanda tangan, berlaku 30 hari.</li>
+          <li>
+            Kata sandi disimpan sebagai hash PBKDF2-HMAC-SHA256 (100.000 iterasi, garam acak per
+            akun), bukan teks biasa. Hash bcrypt dari versi lama tetap bisa masuk dan otomatis
+            diganti ke PBKDF2 saat login berhasil.
+          </li>
+          <li>
+            Sesi berupa cookie httpOnly bertanda tangan (HS256), SameSite Lax, berlaku 30 hari, dan
+            atribut secure aktif di produksi (hanya lewat HTTPS). Keluar dari akun langsung menghapus
+            cookie itu.
+          </li>
           <li>Kunci API AI hanya ada di server; tidak pernah dikirim ke browser.</li>
           <li>
-            Data struk hanya dikirim ke penyedia AI saat kamu meminta pemrosesan. Baca{" "}
+            Teks atau foto struk hanya dikirim ke penyedia AI saat kamu memakai fitur AI (kategorisasi
+            otomatis atau baca struk). Baca{" "}
             <Link href="/privasi" className="font-semibold text-brand-strong dark:text-brand">
               halaman privasi
             </Link>
             .
           </li>
         </ul>
+        <div className="mt-4 space-y-2 rounded-xl bg-surface-2 p-3 text-xs leading-relaxed text-muted">
+          <p>
+            <span className="font-semibold text-ink">Yang disimpan:</span> nama, email, hash kata
+            sandi, data keuangan yang kamu catat (transaksi, pemasukan, anggaran, kategori, kontak,
+            split bill, utang), data usaha (produk, penjualan, stok, HPP, pelanggan, anggaran acara),
+            info pembayaran untuk split bill, penghitung pemakaian AI, serta riwayat langganan dan
+            tagihan.
+          </p>
+          <p>
+            <span className="font-semibold text-ink">Akses admin:</span> admin hanya bisa melihat
+            data akun (nama, email, mode, status Pro) dan data langganan untuk keperluan dukungan.
+            Admin tidak bisa melihat transaksi, penjualan, stok, maupun data keuanganmu.
+          </p>
+        </div>
       </section>
 
       <section className="card p-5">
@@ -219,28 +215,22 @@ export default async function SettingsPage() {
           <Database className="h-4 w-4 text-brand-strong dark:text-brand" aria-hidden="true" />
           Data kamu
         </h2>
-        <p className="mt-1 text-xs text-muted">
-          Ekspor dan hapus akun tersedia di Fase 7. Sampai saat itu, data tetap milikmu dan tidak
-          dibagikan ke pihak ketiga.
+        <p className="mt-1 text-xs leading-relaxed text-muted">
+          Ekspor berisi seluruh data akunmu dalam satu berkas JSON: profil (tanpa kata sandi),
+          transaksi, pemasukan, anggaran, kategori, kontak, split bill, utang, data usaha, anggaran
+          acara, serta langganan dan tagihan. Data tidak dibagikan ke pihak ketiga.
         </p>
-        <div className="mt-3 grid gap-2 sm:grid-cols-2">
-          <button
-            type="button"
-            disabled
-            className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-line text-xs font-semibold text-muted opacity-60"
+        <div className="mt-3">
+          <a
+            href="/api/akun/ekspor"
+            download
+            className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-line text-xs font-semibold text-ink hover:bg-surface-2"
           >
             <Download className="h-4 w-4" aria-hidden="true" />
-            Ekspor data (segera)
-          </button>
-          <button
-            type="button"
-            disabled
-            className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-danger/30 text-xs font-semibold text-danger opacity-60"
-          >
-            <Trash2 className="h-4 w-4" aria-hidden="true" />
-            Hapus akun (segera)
-          </button>
+            Unduh ekspor data (JSON)
+          </a>
         </div>
+        <DeleteAccountForm />
       </section>
 
       <form action={logoutAction}>

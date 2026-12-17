@@ -8,7 +8,7 @@ Legenda status: **selesai** · **sebagian** · **belum**
 ## Fase 1 — Fondasi & akun
 
 Cakupan: setup Next.js + Prisma/SQLite, skema data awal, seed demo, autentikasi
-(bcrypt + sesi JWT httpOnly), proxy proteksi route, onboarding uang saku,
+(kini PBKDF2-HMAC-SHA256 dengan rehash hash bcrypt lama + sesi JWT httpOnly), proteksi route, onboarding uang saku,
 dashboard ringkasan bulanan, pengaturan dasar (profil, tema, status AI),
 komponen UI dasar, halaman privasi.
 
@@ -260,7 +260,12 @@ Modul belajar investasi, cek bodong, dan chatbot belum.
 Cakupan: ekspor data (CSV/JSON), hapus akun beserta seluruh datanya, audit
 keamanan, uji aksesibilitas, dokumentasi operasional, dan deploy produksi.
 
-Status: **belum**
+Status: **sebagian** (branch `fase-rapikan`) — ekspor data JSON
+(`src/lib/account/export.ts`, `GET /api/akun/ekspor`) dan hapus akun
+(`src/lib/account/delete.ts`, aksi `deleteAccountAction` dengan verifikasi kata
+sandi, konfirmasi `HAPUS`, rate limit 5/15 menit, `deleteMany` berurutan tanpa
+`$transaction`, aman diulang) sudah jalan di Workers/D1. Audit keamanan,
+aksesibilitas, dokumentasi operasional, dan deploy produksi belum.
 
 ## Fase 8 — Langganan berbayar (QRIS dinamis + persetujuan admin)
 
@@ -317,7 +322,15 @@ Status: **selesai** (branch `fase-admin`).
   dan `AdminAction.targetLabel`. Perubahan paket hanya berlaku untuk tagihan baru;
   `approvePayment` memakai snapshot durasi, pendapatan `/admin` memakai snapshot
   harga. `/langganan` hanya menampilkan paket aktif (`listActivePlans`). Tes:
-  `lib/admin/plans.test.ts`, `actions/plans.test.ts`.
+  - Tes: `lib/admin/plans.test.ts`, `actions/plans.test.ts`.
+  - Bagian 3 (branch `fase-rapikan`): `/admin/ai` untuk kartu status layanan AI
+    dan pemakaian AI hari ini (`getUsageTodayAll`, agregat per fitur), menu "AI" di
+    sidebar admin; `/pengaturan` tidak lagi memuat kartu AI. Teks keamanan/privasi
+    disesuaikan dengan kode (PBKDF2 + rehash hash lama, cookie httpOnly SameSite
+    Lax 30 hari secure di produksi, admin hanya melihat data akun & langganan).
+    Fitur yang tidak ada (chatbot, cek tawaran investasi, izin AI) dihapus dari
+    teks UI/privasi/landing. Tes: `lib/account/{account,copy}.test.ts`,
+    `lib/actions/account.test.ts`.
 
 ## Catatan urutan
 

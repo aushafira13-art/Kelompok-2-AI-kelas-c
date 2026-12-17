@@ -8,7 +8,9 @@ beserta peringatan dini.
 
 ## Fitur saat ini
 
-- Autentikasi email/password (bcrypt + sesi JWT httpOnly 30 hari).
+- Autentikasi email/password (hash PBKDF2-HMAC-SHA256 100.000 iterasi + garam acak;
+  hash bcrypt lama otomatis diganti saat login berhasil; sesi JWT HS256 httpOnly,
+  SameSite Lax, 30 hari, secure di produksi).
 - Onboarding uang saku bulanan dan tanggal masuk.
 - Dashboard ringkasan bulan berjalan: sisa uang, batas aman/hari, rata-rata
   pengeluaran, transaksi terakhir, dan pengeluaran kecil.
@@ -44,6 +46,10 @@ beserta peringatan dini.
 - **Anggaran acara** (mode mahasiswa) — jenis acara, komponen biaya per orang
   atau tetap, dana cadangan 10%, simulasi 50/75/100 peserta, harga tiket minimum
   agar impas, ekspor CSV.
+- **Data kamu** di `/pengaturan`: unduh seluruh data akun sebagai JSON
+  (`GET /api/akun/ekspor`) dan hapus akun permanen (perlu kata sandi + ketik
+  `HAPUS`, dibatasi 5 percobaan/15 menit, semua `deleteMany` berurutan tanpa
+  `$transaction`, aman diulang).
 - Mode terang/gelap, halaman privasi.
 
 Fase 3a (kategorisasi AI, aturan merchant, OCR struk), Fase 3b (prediksi &
@@ -56,8 +62,10 @@ Fase 6 sudah jalan; uji AI setelah key terisi lewat
 
 - Next.js 16 (App Router, Server Actions, React 19)
 - TypeScript, Tailwind CSS v4
-- Prisma 6 + SQLite (mudah diganti PostgreSQL)
-- Zod untuk validasi, jose untuk sesi, bcryptjs untuk password
+- Prisma 6 + `@prisma/adapter-d1` (Cloudflare D1 di produksi; SQLite lokal hanya
+  untuk CLI/migrasi dan tes)
+- Zod untuk validasi, jose untuk sesi, WebCrypto PBKDF2 untuk kata sandi
+  (bcryptjs hanya memverifikasi hash lama)
 - Vitest untuk unit test logika murni
 
 ## Instalasi
@@ -82,12 +90,12 @@ Akun demo dari seed: `demo@savemoney.id` / `demo1234`.
 
 | Variabel | Wajib | Keterangan |
 | --- | --- | --- |
-| `DATABASE_URL` | ya | SQLite: `file:./dev.db` (relatif ke folder `prisma/`). Untuk PostgreSQL ganti provider di `prisma/schema.prisma`. |
+| `DATABASE_URL` | ya (CLI/tes) | SQLite lokal untuk `prisma` CLI dan tes: `file:./dev.db`. Aplikasi di Workers memakai binding D1 dari `wrangler.jsonc`. |
 | `SESSION_SECRET` | ya | Minimal 32 karakter. Buat dengan `node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"`. |
 | `NEXT_PUBLIC_APP_URL` | tidak | URL aplikasi, default `http://localhost:3000`. |
 | `AI_BASE_URL` | tidak | Endpoint OpenAI-compatible, default `https://ai.sumopod.com/v1`. |
 | `AI_API_KEY` | tidak | Kunci API. Tanpa ini aplikasi tetap jalan (mode lokal, tanpa AI). |
-| `AI_MODEL_TEXT` | tidak | Model teks untuk kategorisasi/insight/chatbot. |
+| `AI_MODEL_TEXT` | tidak | Model teks untuk kategorisasi dan narasi prediksi. |
 | `AI_MODEL_VISION` | tidak | Model vision untuk OCR struk. |
 | `QRIS_STATIC` | untuk langganan | Payload QRIS statis GoPay Merchant. Diisi lewat `node scripts/qris-import.mjs <gambar-di-luar-repo>`; jangan ditulis manual atau di-commit. |
 | `ADMIN_EMAILS` | untuk langganan | Daftar email admin dipisah koma (tanpa beda huruf besar/kecil). Diisi lewat `node scripts/admin-emails.mjs <email>`. |
@@ -286,13 +294,16 @@ Admin" di `AppShell` hanya dirender bila `isAdminUser(user)` benar di server.
 | `/admin/pengguna` | Cari email/nama + paging 20 baris; hanya email, nama, mode, tanggal daftar, status Gratis/Pro dan tanggal berakhir. Form "Beri Pro" (pilih paket, catatan wajib) dan "Cabut Pro" (catatan wajib). |
 | `/admin/paket` | Daftar semua paket (aktif + nonaktif) dengan form harga, durasi hari, urutan, dan status. Validasi: harga bulat positif, durasi minimal 1 hari, urutan ≥ 0. Hapus hanya untuk paket yang belum pernah dipakai (ada pembayaran/langganan → ditolak, nonaktifkan saja). Tiap perubahan tercatat di `AdminAction` (`update_plan` / `delete_plan`) dan idempoten lewat `requestKey`. |
 | `/admin/log` | Riwayat `AdminAction` dengan paging 20 baris: waktu (WIB), admin, aksi, target, catatan. |
+| `/admin/ai` | Status layanan AI (Sumopod) dan pemakaian AI hari ini (agregat per fitur dari `UsageCounter`: panggilan, gagal, token, kuota harian per pengguna). Dipindah dari `/pengaturan`; hanya admin. |
 | `src/lib/admin/plans.ts` | `validatePlanInput`, `describePlanChanges`, `listPlansForAdmin`, `updatePlanByAdmin`, `deletePlanByAdmin`. Perubahan paket hanya untuk tagihan baru: `Payment.planPriceRupiah` & `Payment.planDurationDays` menyimpan snapshot saat tagihan dibuat, dipakai `approvePayment` dan hitungan pendapatan di `/admin`. `/langganan` tetap hanya menampilkan paket aktif (`listActivePlans`). |
 | `src/lib/admin/grant.ts` | `grantProByAdmin` (memakai `computeGrantPeriod` + `getActiveSubscription`, jalur perpanjangan yang sama dengan `approvePayment`) dan `revokeProByAdmin` (set `endsAt = now`, status `EXPIRED`; data tidak dihapus). Idempoten lewat `AdminAction.requestKey` unik. |
 | `src/lib/admin/users.ts` | `ADMIN_USER_SELECT` hanya `id, email, name, mode, createdAt` — admin tidak membaca transaksi, penjualan, stok, atau data keuangan pengguna. |
 | `AdminAction` | Tabel `migrations/0003_admin.sql`: `id, adminEmail, adminUserId, action, targetUserId, note, requestKey (unik), createdAt`. Satu baris per aksi yang mengubah data. |
 
 Tes: `src/lib/admin/{summary,users,plans,admin-area}.test.ts`,
-`src/lib/actions/admin.test.ts`, dan `src/lib/actions/plans.test.ts`.
+`src/lib/actions/admin.test.ts`, `src/lib/actions/plans.test.ts`,
+`src/lib/account/account.test.ts`, `src/lib/actions/account.test.ts`, dan
+`src/lib/account/copy.test.ts` (teks keamanan/privasi akurat terhadap kode).
 
 ## Prediksi uang saku & peringatan dini
 
@@ -345,7 +356,9 @@ src/
     (auth)/              # login, register
     (app)/               # area login: dashboard, transactions, usaha, pengaturan
     onboarding/          # isi uang saku pertama kali
-    api/ai/health/       # cek konfigurasi layanan AI
+    admin/               # area admin: ringkasan, pembayaran, pengguna, paket, log, ai
+    api/akun/ekspor/     # unduh seluruh data akun (JSON)
+    api/ai/health/       # cek konfigurasi layanan AI (khusus admin)
     api/ai/interpret/    # kalimat/transkrip -> draft kategori
     api/ai/receipt/      # foto struk -> total, tanggal, toko, item
     layout.tsx           # root layout + skrip tema
@@ -353,20 +366,21 @@ src/
   components/
     app/                 # shell, navigasi, placeholder modul
     dashboard/           # kartu prediksi, grafik saldo, progress anggaran
-    settings/            # form uang saku, kategori, anggaran
+    settings/            # form uang saku, kategori, anggaran, info pembayaran, hapus akun
     transactions/        # form cepat, filter, daftar, input suara
     ui/                  # button, input, card, badge, empty state
   lib/
     actions/             # server action (mutasi + validasi Zod)
     queries/             # query baca (dashboard, transaksi, prediksi)
     auth/                # sesi, password, user saat ini
+    account/             # buildAccountExport, deleteAccountData (tanpa $transaction)
     ai/                  # client, prompt, interpret, receipt, narasi prediksi, kuota
     forecast/            # hitung prediksi murni + tes (tanpa Prisma/AI)
     business/            # logika usaha murni: uang, stok, nota, laporan, status
     money.ts             # parser nominal Indonesia
     date.ts              # helper WIB
     validation.ts        # skema Zod
-  proxy.ts               # proteksi route (pengganti middleware)
+  (proteksi route ada di layout (app) lewat requireUser; tidak ada proxy.ts)
 ```
 
 ## Alur data

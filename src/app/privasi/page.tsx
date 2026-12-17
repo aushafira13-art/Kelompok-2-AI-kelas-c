@@ -28,37 +28,40 @@ export default function PrivacyPage() {
         <ShieldCheck className="h-6 w-6 text-brand-strong dark:text-brand" aria-hidden="true" />
         Privasi & Disclaimer
       </h1>
-      <p className="mt-2 text-sm text-muted">Terakhir diperbarui: 30 November 2026</p>
+      <p className="mt-2 text-sm text-muted">Terakhir diperbarui: 17 Desember 2026</p>
 
       <div className="mt-6 space-y-6 text-sm leading-relaxed text-muted">
         <section>
           <h2 className="text-base font-semibold text-ink">1. Data yang kami simpan</h2>
           <p className="mt-1">
-            Nama panggilan, email, password (hash bcrypt), uang saku bulanan, serta catatan
-            transaksi, anggaran, split bill, dan data usaha yang kamu masukkan sendiri. Data
-            disimpan di database aplikasi Savemoney, bukan dijual atau dibagikan untuk iklan.
+            Nama panggilan, email, hash kata sandi (PBKDF2-HMAC-SHA256), uang saku bulanan, serta
+            catatan transaksi, pemasukan, anggaran, kategori, kontak, split bill, utang, data usaha,
+            anggaran acara, penghitung pemakaian AI, dan riwayat langganan/tagihan yang kamu
+            masukkan sendiri. Data disimpan di database aplikasi Savemoney (Cloudflare D1), bukan
+            dijual atau dibagikan untuk iklan. Admin hanya bisa melihat data akun (nama, email,
+            mode, status Pro) dan data langganan — bukan transaksi atau data keuanganmu.
           </p>
         </section>
 
         <section>
           <h2 className="text-base font-semibold text-ink">2. Kapan data dikirim ke layanan AI</h2>
           <p className="mt-1">
-            Hanya saat kamu memakai fitur AI: kategorisasi otomatis, pembacaan struk, chatbot, atau
-            pemeriksaan tawaran investasi. Teks atau gambar dikirim ke penyedia AI (Sumopod) untuk
-            diproses pada permintaan itu, dengan data seminimal mungkin — kami tidak mengirim nomor
-            rekening, NIK, atau nomor telepon.
+            Hanya saat kamu memakai fitur AI: kategorisasi otomatis (teks/ucapan) dan pembacaan struk.
+            Teks atau gambar dikirim ke penyedia AI (Sumopod) untuk diproses pada permintaan itu,
+            dengan data seminimal mungkin — kami tidak mengirim nomor rekening, NIK, atau nomor
+            telepon.
           </p>
           <p className="mt-2">
-            Tanpa persetujuanmu, chatbot tidak akan memakai ringkasan data keuanganmu. Semua fitur
-            inti tetap berjalan tanpa AI.
+            Semua fitur inti (catat manual, prediksi, split bill, modul usaha) tetap berjalan tanpa AI;
+            kalau kuota AI harian habis, pencatatan memakai aturan kata kunci lokal.
           </p>
         </section>
 
         <section>
           <h2 className="text-base font-semibold text-ink">3. Keamanan</h2>
           <ul className="mt-1 list-disc space-y-1 pl-5">
-            <li>Password tidak pernah disimpan dalam bentuk terbaca.</li>
-            <li>Sesi memakai cookie httpOnly bertanda tangan (JWT HS256).</li>
+            <li>Kata sandi tidak pernah disimpan dalam bentuk terbaca: hash PBKDF2-HMAC-SHA256 dengan garam acak. Hash bcrypt lama otomatis diganti saat login berhasil.</li>
+            <li>Sesi memakai cookie httpOnly bertanda tangan (JWT HS256), SameSite Lax, berlaku 30 hari, dan atribut secure aktif di produksi.</li>
             <li>Kunci API hanya berada di server melalui variabel environment.</li>
             <li>Setiap input divalidasi ulang di server, dengan rate limit pada login dan AI.</li>
           </ul>
@@ -67,9 +70,9 @@ export default function PrivacyPage() {
         <section>
           <h2 className="text-base font-semibold text-ink">4. Hak kamu</h2>
           <p className="mt-1">
-            Kamu bisa meminta ekspor dan penghapusan seluruh data. Fitur ekspor/hapus akun tersedia
-            di dalam aplikasi pada tahap akhir pengembangan; sebelum itu, hubungi pengelola instance
-            Savemoney yang kamu pakai.
+            Di halaman Pengaturan bagian “Data kamu”, kamu bisa mengunduh seluruh data akunmu sebagai
+            berkas JSON dan menghapus akun beserta seluruh datanya (perlu kata sandi dan konfirmasi
+            “HAPUS”). Penghapusan permanen dan tidak bisa dibatalkan.
           </p>
         </section>
 

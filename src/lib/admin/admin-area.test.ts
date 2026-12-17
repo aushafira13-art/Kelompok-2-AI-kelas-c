@@ -62,12 +62,34 @@ describe("area admin", () => {
     }
   });
 
-  it("sidebar admin memuat menu Paket dan Log", () => {
+  it("sidebar admin memuat menu Paket, Log, dan AI", () => {
     const nav = readFileSync(resolve(root, "src/components/admin/admin-nav.tsx"), "utf8");
     expect(nav).toContain('href: "/admin/paket"');
     expect(nav).toContain('href: "/admin/log"');
+    expect(nav).toContain('href: "/admin/ai"');
     expect(nav).toContain('label: "Paket"');
     expect(nav).toContain('label: "Log"');
+    expect(nav).toContain('label: "AI"');
+  });
+
+  it("halaman /admin/ai memindahkan kartu AI dari Pengaturan", () => {
+    const page = readFileSync(resolve(root, "src/app/admin/ai/page.tsx"), "utf8");
+    expect(page).toContain("requireAdminPage");
+    expect(page).toContain("AiStatusCard");
+    expect(page).toContain("getUsageTodayAll");
+    const settings = readFileSync(resolve(root, "src/app/(app)/pengaturan/page.tsx"), "utf8");
+    expect(settings).not.toContain("AiStatusCard");
+    expect(settings).not.toContain("Status layanan AI");
+    expect(settings).not.toContain("Pemakaian AI hari ini");
+    expect(settings).not.toContain("getUsageToday");
+  });
+
+  it("endpoint kesehatan AI hanya untuk admin yang sudah masuk", () => {
+    const route = readFileSync(resolve(root, "src/app/api/ai/health/route.ts"), "utf8");
+    expect(route).toContain("getCurrentUser");
+    expect(route).toContain("isAdminUser");
+    expect(route).toContain("status: 401");
+    expect(route).toContain("status: 404");
   });
 
   it("halaman /langganan hanya memakai paket aktif", () => {

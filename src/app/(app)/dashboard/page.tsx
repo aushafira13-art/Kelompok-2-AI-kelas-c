@@ -223,14 +223,14 @@ export default async function DashboardPage() {
           </div>
           <p className="mt-1 text-xs leading-relaxed text-muted">
             {ai.configured
-              ? "Kategorisasi otomatis, OCR struk, dan chatbot akan memakai Sumopod."
+              ? "Kategorisasi otomatis dan OCR struk memakai Sumopod."
               : "Tanpa API key, pencatatan tetap jalan dengan parser lokal dan aturan kata kunci."}
           </p>
           <Link
-            href="/pengaturan"
+            href="/privasi"
             className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-brand-strong dark:text-brand"
           >
-            Cek status layanan
+            Cara data dipakai
             <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
           </Link>
         </div>
