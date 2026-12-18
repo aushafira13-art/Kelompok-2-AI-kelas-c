@@ -1,0 +1,31 @@
+name = "peluangku-app"
+main = "src/index.ts"
+compatibility_date = "2026-11-27"
+
+# --- D1 (SQLite) ---
+# `migrations_dir` sits inside [[d1_databases]] (per Cloudflare D1 docs).
+# database_id diisi dari Cloudflare dashboard (untuk remote/prod binding).
+[[d1_databases]]
+binding = "DB"
+database_name = "peluangku-db"
+database_id = "060bd2cf-7472-48cf-b711-54ef9cb05016"
+migrations_dir = "src/migrations"
+
+# --- Static assets (frontend build output) ---
+[assets]
+directory = "./frontend/dist"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+run_worker_first = ["/api/*"]
+
+# --- AI (Cloudflare Workers AI) binding ---
+[ai]
+binding = "AI"
+
+# --- Non-secret vars ---
+[vars]
+ITEMS_PER_PAGE = "12"
+
+# --- KV (optional; dipakai nanti Fase 2+ jika perlu) ---
+# [[kv_namespaces]]
+# binding = "CACHE"

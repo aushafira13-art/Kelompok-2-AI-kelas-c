@@ -1,0 +1,40 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Build outputs
+dist/
+*.tsbuildinfo
+
+# Cloudflare Workers wrangler local state
+.wrangler/
+!.wrangler/output/
+!.wrangler/types/
+
+# Secrets / env files (real values are stored in Cloudflare Dashboard → Workers & Pages → Variables)
+.env
+.env.*
+!.env.example
+
+# SQLite / D1 local dev
+*.sqlite
+*.sqlite-journal
+
+# D1 local-run persistence (wrangler dev --persist-to ./local-data)
+local-data/
+
+# Non-secret dev vars (wrangler dev)
+.dev.vars
+.dev.vars.*
+
+# OS / editor
+.DS_Store
+.Thumbs.db
+*.swp
+.vscode/
+.idea/
+*.log
+
+# Test
+coverage/
