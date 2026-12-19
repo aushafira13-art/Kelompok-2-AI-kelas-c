@@ -1,5 +1,6 @@
 # Kelompok-2-AI-kelas-c
 Anggota: 
+
 Aulia Shafira Putri Haryanto - 12010224120001 - https://savemoney.savemoney-app.workers.dev
 
 Azwa Putri Yunanda - 12010224120004 - https://peluangku-app.aclude003.workers.dev
