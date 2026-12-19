@@ -1,0 +1,76 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id            String    @id @default(uuid())
+  email         String    @unique
+  passwordHash  String
+  name          String
+  plan          String    @default("free")
+  planExpiresAt DateTime?
+  createdAt     DateTime  @default(now())
+  orders        Order[]
+}
+
+model Order {
+  id           Int       @id @default(autoincrement())
+  code         String    @unique
+  userId       String
+  paket        String
+  baseAmount   Int
+  uniqueCode   Int
+  total        Int
+  status       String    @default("pending")
+  payerNote    String?
+  createdAt    DateTime  @default(now())
+  expiresAt    DateTime
+  claimedAt    DateTime?
+  paidAt       DateTime?
+  confirmedBy  String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model TestSession {
+  id            Int      @id @default(autoincrement())
+  userId        String
+  type          String   // "placement" | "latihan"
+  theta         Float
+  scoreMin      Int
+  scoreMax      Int
+  questionCount Int
+  createdAt     DateTime @default(now())
+}
+
+model Answer {
+  id         Int     @id @default(autoincrement())
+  sessionId  Int
+  questionId Int
+  topic      String
+  section    String
+  correct    Boolean
+}
+
+model DailyActivity {
+  id                Int    @id @default(autoincrement())
+  userId            String
+  date              String
+  questionsAnswered Int
+
+  @@unique([userId, date])
+}
+
+model AiUsage {
+  id    Int    @id @default(autoincrement())
+  userId String
+  date   String
+  kind   String  @default("explain")
+  count  Int     @default(0)
+
+  @@unique([userId, date, kind])
+}

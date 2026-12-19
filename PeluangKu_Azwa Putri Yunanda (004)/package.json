@@ -1,0 +1,33 @@
+{
+  "name": "peluangku",
+  "version": "0.1.0",
+  "private": true,
+  "description": "PeluangKu — platform karier & pengembangan diri mahasiswa (FEB Undip, Tembalang).",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "build": "npm --prefix frontend ci && npm --prefix frontend run build",
+    "typecheck": "tsc --noEmit",
+    "format": "prettier --write .",
+    "lint": "eslint .",
+    "migrate": "npx wrangler d1 migrations apply peluangku-db --local --persist-to ./local-data --force",
+    "seed": "npx wrangler d1 execute peluangku-db --local --persist-to ./local-data --file=src/seed.sql",
+    "migrate:remote": "npx wrangler d1 migrations apply peluangku-db --remote --force",
+    "seed:remote": "npx wrangler d1 execute peluangku-db --remote --file=src/seed.sql",
+    "test": "npx tsx --test test/*.test.ts"
+  },
+  "dependencies": {
+    "hono": "^4.6.0"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261127.1",
+    "@eslint/js": "^9.23.0",
+    "eslint": "^9.23.0",
+    "eslint-plugin-prettier": "^5.2.3",
+    "prettier": "^3.5.3",
+    "typescript": "^5.6.0",
+    "typescript-eslint": "^8.29.0",
+    "wrangler": "^4.13.23"
+  }
+}

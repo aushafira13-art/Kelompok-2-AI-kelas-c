@@ -1,0 +1,80 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+  --font-serif: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background: #f8fafc;
+    color: #0f172a;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-serif);
+    line-height: 1.2;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  html[data-theme="dark"] {
+    background: #0f172a;
+    color: #f1f5f9;
+  }
+
+  html[data-theme="dark"] a {
+    color: #60a5fa;
+  }
+
+  img {
+    max-width: 100%;
+    display: block;
+  }
+
+  .bg-navy {
+    background: #0f172a;
+  }
+
+  .bg-navy * {
+    color: #f1f5f9 !important;
+  }
+
+  .bg-navy h1,
+  .bg-navy h2,
+  .bg-navy h3,
+  .bg-navy h4,
+  .bg-navy h5,
+  .bg-navy h6,
+  .bg-navy a,
+  .bg-navy p,
+  .bg-navy span,
+  .bg-navy li,
+  .bg-navy dt,
+  .bg-navy dd {
+    color: #f1f5f9 !important;
+  }
+
+  .bg-amber-500:hover {
+    background-color: #d97706 !important;
+  }
+
+  .text-white-on-amber a {
+    color: #0f172a !important;
+  }
+
+  @media (max-width: 768px) {
+    h1 {
+      font-size: 1.75rem !important;
+    }
+  }
+}
